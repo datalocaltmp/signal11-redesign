@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal 11 Research — v01 crest-table refined</title>
+<meta name="description" content="Signal 11 Research by Luke McLaren — reverse engineering, iOS, Android, native code. Redesign concept; canonical s11research.com.">
+<style>
+
+:root{--bg:#0a0a0c;--panel:#121216;--ink:#ece7dd;--muted:#9a958a;--red:#e63946;--teal:#00b4a2;--ochre:#f4a259;--line:#26262e}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font:17px/1.65 Georgia,'Times New Roman',serif}
+::selection{background:var(--red);color:#fff}
+a{color:var(--teal);text-decoration:none}a:hover{color:var(--ochre)}
+a:focus-visible{outline:2px solid var(--ochre);outline-offset:3px}
+.wrap{max-width:800px;margin:0 auto;padding:0 22px 72px}
+.band{display:flex;height:6px;position:relative;left:50%;width:100vw;transform:translateX(-50%)}
+.band i:nth-child(1){flex:5;background:var(--red)}.band i:nth-child(2){flex:3;background:var(--teal)}.band i:nth-child(3){flex:2;background:var(--ochre)}
+header{padding:34px 0 0}
+.brand{display:flex;align-items:center;gap:22px}
+.crest{width:150px;flex:none}
+h1.site{font:800 46px/1 'Helvetica Neue',Arial,sans-serif;letter-spacing:-1.5px;margin:0}
+h1.site .n{color:var(--red)}
+.tag{color:var(--muted);font:600 12px 'Helvetica Neue',Arial,sans-serif;letter-spacing:2.4px;text-transform:uppercase;margin-top:9px}
+.byline{color:var(--muted);font:italic 15px Georgia,serif;margin-top:5px}
+.nav{display:flex;gap:20px;flex-wrap:wrap;margin:26px 0 0;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+font:700 12.5px 'Helvetica Neue',Arial,sans-serif;letter-spacing:1.8px;text-transform:uppercase}
+.nav a{color:var(--ink)}.nav a:hover{color:var(--red)}
+.nav a[aria-current]{color:var(--red)}
+.notice{background:var(--panel);border-left:4px solid var(--ochre);padding:10px 15px;margin:26px 0 8px;
+font:14px 'Helvetica Neue',Arial,sans-serif;color:var(--muted)}
+.stats{display:flex;gap:26px;flex-wrap:wrap;color:var(--muted);padding:16px 2px 4px;
+font:600 12px 'Helvetica Neue',Arial,sans-serif;letter-spacing:1.8px;text-transform:uppercase}
+.stats b{color:var(--ink);font-size:19px;letter-spacing:0;margin-right:6px}
+table.index{width:100%;border-collapse:collapse;font-family:'Helvetica Neue',Arial,sans-serif;margin-top:10px}
+table.index th{text-align:left;color:var(--muted);font-size:11px;letter-spacing:2.2px;text-transform:uppercase;
+padding:10px 8px;border-bottom:2px solid var(--ink)}
+table.index td{padding:16px 8px;border-bottom:1px solid var(--line);vertical-align:baseline;transition:background .15s}
+table.index tbody tr:hover td{background:#101014}
+td.no{color:#55525e;font:600 12px 'SF Mono',Menlo,Consolas,monospace;width:38px}
+td.date{color:var(--muted);font:13px 'SF Mono',Menlo,Consolas,monospace;white-space:nowrap;width:118px}
+td.ttl a{color:var(--ink);font-size:20px;font-weight:700;line-height:1.3;letter-spacing:-.2px}
+td.ttl a:hover{color:var(--red)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:12px;box-shadow:0 0 0 3px #0a0a0c,0 0 0 4.5px currentColor;vertical-align:1px}
+td.kind{text-align:right;width:118px}
+.kind span{border:1px solid var(--line);border-radius:99px;padding:3px 11px;color:var(--muted);
+font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;white-space:nowrap}
+.crumb{font:700 12px 'Helvetica Neue',Arial,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin:34px 0 14px}
+h1.post{font:800 40px/1.14 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.8px;margin:0 0 14px;max-width:15em}
+.meta{display:flex;align-items:center;gap:12px;color:var(--muted);padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:30px;
+font:600 12.5px 'Helvetica Neue',Arial,sans-serif;letter-spacing:1.8px;text-transform:uppercase}
+.meta .bar{width:46px;height:6px;flex:none;background:linear-gradient(90deg,var(--red) 0 50%,var(--teal) 50% 80%,var(--ochre) 80%)}
+article h2{font:800 25px/1.25 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.3px;margin:1.9em 0 .55em;display:flex;align-items:center;gap:13px}
+article h2::before{content:"";flex:none;width:26px;height:15px;border:4px solid var(--red);border-radius:50%}
+article h2:nth-of-type(2)::before{border-color:var(--teal)}
+article h2:nth-of-type(3)::before{border-color:var(--ochre)}
+article h2:nth-of-type(4)::before{border-color:#7b5ea7}
+article img{max-width:100%;height:auto;display:block;margin:22px auto;border:1px solid var(--line);border-radius:4px;background:#fff}
+article code{font-family:'SF Mono',Menlo,Consolas,monospace;font-size:.86em;color:var(--ochre)}
+.code{background:#050507;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:4px;margin:20px 0;overflow-x:auto}
+.code pre{margin:0;padding:15px 17px;font:13.5px/1.55 'SF Mono',Menlo,Consolas,monospace;color:#d8d2c4}
+.code code{color:#d8d2c4}
+article ol{padding-left:1.4em}
+.next{margin-top:52px;border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+font:700 12.5px 'Helvetica Neue',Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase}
+footer{border-top:1px solid var(--line);margin-top:56px;padding-top:18px;color:var(--muted);
+display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font:13px 'Helvetica Neue',Arial,sans-serif}
+@media(max-width:640px){.crest{width:104px}h1.site{font-size:34px}h1.post{font-size:31px}
+td.date,td.no{display:none}td.kind{width:auto}.kind span{padding:2px 8px}td.ttl a{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
+</head>
+<body>
+<div class="wrap"><div class="band" aria-hidden="true"><i></i><i></i><i></i></div><header><div class="brand"><svg class="crest" viewBox="0 0 168 84" role="img" aria-label="Abstract ovoid and U-form crest">
+<path d="M6 42 Q42 4 84 42 Q126 80 162 42 Q126 16 84 42 Q42 68 6 42Z" fill="none" stroke="#e63946" stroke-width="6"/>
+<path d="M30 20 Q48 6 66 16" fill="none" stroke="#f4a259" stroke-width="6" stroke-linecap="round"/>
+<path d="M102 68 Q120 78 138 64" fill="none" stroke="#f4a259" stroke-width="6" stroke-linecap="round"/>
+<path d="M18 58 Q30 72 46 66 M122 18 Q138 12 150 26" fill="none" stroke="#00b4a2" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="84" cy="42" rx="24" ry="14" fill="#00b4a2"/>
+<ellipse cx="84" cy="42" rx="11" ry="6.5" fill="#0a0a0c"/>
+<circle cx="84" cy="42" r="2.6" fill="#f4a259"/></svg><div><h1 class="site">SIGNAL <span class="n">11</span></h1><div class="tag">Reverse engineering &middot; iOS &middot; Android &middot; native code</div><div class="byline">Research notes by Luke McLaren</div></div></div><nav class="nav" aria-label="Site"><a href="index.html" aria-current="page">Posts</a><a href="#">About</a><a href="#">Training</a><a href="#">Tools</a><a href="#">Presentations</a><a href="https://github.com/datalocaltmp">GitHub</a><a href="https://twitter.com/datalocaltmp">Twitter</a></nav></header><p class="notice">Redesign concept / mirror &mdash; canonical site: <a href="https://s11research.com/">s11research.com</a>. By Luke McLaren.</p><div class="stats"><span><b>8</b>posts</span><span><b>2023&ndash;24</b>range</span><span><b>3</b>reversing</span><span><b>5</b>debugging</span></div><table class="index"><thead><tr><th></th><th>Date</th><th>Post</th><th style="text-align:right">Type</th></tr></thead><tbody><tr><td class="no">01</td><td class="date">Dec 11, 2024</td><td class="ttl"><span class="dot" style="background:#e63946;color:#e63946"></span><a href="post.html">Messenger Group Call DoS for iOS</a></td><td class="kind"><span>reversing</span></td></tr><tr><td class="no">02</td><td class="date">Jun 30, 2024</td><td class="ttl"><span class="dot" style="background:#00b4a2;color:#00b4a2"></span><a href="#">Visualizing Android Code Execution Pt.3</a></td><td class="kind"><span>debugging</span></td></tr><tr><td class="no">03</td><td class="date">Jun 14, 2024</td><td class="ttl"><span class="dot" style="background:#f4a259;color:#f4a259"></span><a href="#">Visualizing iOS Code Execution</a></td><td class="kind"><span>reversing</span></td></tr><tr><td class="no">04</td><td class="date">Jul 24, 2023</td><td class="ttl"><span class="dot" style="background:#7b5ea7;color:#7b5ea7"></span><a href="#">Debugging Android with LEFF</a></td><td class="kind"><span>debugging</span></td></tr><tr><td class="no">05</td><td class="date">Jul 17, 2023</td><td class="ttl"><span class="dot" style="background:#2a9d8f;color:#2a9d8f"></span><a href="#">Visualizing Android Code Execution Pt.2</a></td><td class="kind"><span>debugging</span></td></tr><tr><td class="no">06</td><td class="date">Jun 4, 2023</td><td class="ttl"><span class="dot" style="background:#e76f51;color:#e76f51"></span><a href="#">Visualizing Android Code Execution Pt.1</a></td><td class="kind"><span>debugging</span></td></tr><tr><td class="no">07</td><td class="date">Jun 4, 2023</td><td class="ttl"><span class="dot" style="background:#4361ee;color:#4361ee"></span><a href="#">iOS App Extraction</a></td><td class="kind"><span>reversing</span></td></tr><tr><td class="no">08</td><td class="date">Feb 1, 2023</td><td class="ttl"><span class="dot" style="background:#bc4749;color:#bc4749"></span><a href="#">Debugging Android with lldb</a></td><td class="kind"><span>debugging</span></td></tr></tbody></table><footer><span>v01 &mdash; crest-table refined &middot; <a href="../versions/">back to versions</a></span><span>Signal 11 Research &middot; Luke McLaren &middot; canonical <a href="https://s11research.com/">s11research.com</a></span></footer></div>
+</body>
+</html>

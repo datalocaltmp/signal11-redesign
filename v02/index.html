@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal 11 Research — v02 raven-black minimal</title>
+<meta name="description" content="Signal 11 Research by Luke McLaren — reverse engineering, iOS, Android, native code. Redesign concept; canonical s11research.com.">
+<style>
+
+:root{--bg:#030303;--ink:#f2efe9;--muted:#8a877f;--faint:#3a3a38;--red:#e63946;--line:#1d1d1b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 'Helvetica Neue',Arial,sans-serif}
+::selection{background:var(--red);color:#fff}
+a{color:var(--ink);text-decoration:none}a:hover{color:var(--red)}
+a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px 80px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:22px 0 0;
+font:600 11.5px 'SF Mono',Menlo,Consolas,monospace;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted)}
+.topbar .who{color:var(--ink)}
+.nav{display:flex;gap:22px;flex-wrap:wrap}
+.nav a{color:var(--muted)}.nav a:hover,.nav a[aria-current]{color:var(--ink)}
+.masthead{position:relative;padding:64px 0 0;overflow:hidden}
+.beak{position:absolute;right:-30px;top:34px;width:min(430px,52vw)}
+h1.site{position:relative;font-size:clamp(74px,15.5vw,176px);font-weight:800;line-height:.92;letter-spacing:-.045em;margin:0}
+h1.site .n{color:var(--red)}
+.redrule{height:4px;background:var(--red);margin:34px 0 18px}
+.tagline{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--muted);
+font:600 12px 'SF Mono',Menlo,Consolas,monospace;letter-spacing:2.6px;text-transform:uppercase}
+.notice{color:var(--muted);font-size:13.5px;margin:54px 0 0;max-width:34em}
+.notice a{color:var(--ink);border-bottom:1px solid var(--red)}
+table.index{width:100%;border-collapse:collapse;margin-top:26px}
+table.index td{padding:21px 6px;border-bottom:1px solid var(--line);vertical-align:baseline}
+table.index tr:first-child td{border-top:1px solid var(--line)}
+td.no{color:var(--faint);font:600 12px 'SF Mono',Menlo,Consolas,monospace;width:52px}
+td.date{color:var(--muted);font:12.5px 'SF Mono',Menlo,Consolas,monospace;white-space:nowrap;width:130px;letter-spacing:.5px}
+td.ttl a{font-size:clamp(19px,2.6vw,25px);font-weight:600;letter-spacing:-.02em;line-height:1.25}
+td.kind{text-align:right;color:var(--muted);width:130px;
+font:600 11px 'SF Mono',Menlo,Consolas,monospace;letter-spacing:2.4px;text-transform:uppercase}
+tbody tr{transition:background .15s}tbody tr:hover{background:#0a0a0a}
+tbody tr:hover td.no{color:var(--red)}
+.posthead{padding:58px 0 0}
+.beak-s{width:120px;display:block;margin-bottom:26px}
+.crumb{color:var(--muted);font:600 11.5px 'SF Mono',Menlo,Consolas,monospace;letter-spacing:2.6px;text-transform:uppercase;margin:0 0 20px}
+h1.post{font-size:clamp(38px,6.4vw,68px);font-weight:800;line-height:1.02;letter-spacing:-.035em;margin:0;max-width:13em}
+.meta{color:var(--muted);margin:24px 0 0;font:600 12px 'SF Mono',Menlo,Consolas,monospace;letter-spacing:2.2px;text-transform:uppercase}
+.meta a{border-bottom:1px solid var(--red)}
+article{max-width:700px;margin-top:8px;font-size:17.5px;color:#e6e2d8}
+article h2{font:700 13px 'SF Mono',Menlo,Consolas,monospace;letter-spacing:3px;text-transform:uppercase;color:var(--ink);
+margin:3.2em 0 1.1em;padding-top:18px;border-top:1px solid var(--line)}
+article h2::before{content:"\25B6  ";color:var(--red);letter-spacing:0}
+article img{max-width:100%;height:auto;display:block;margin:26px 0;background:#fff}
+article code{font-family:'SF Mono',Menlo,Consolas,monospace;font-size:.85em;color:#ffb3ba}
+.code{background:#0a0a0a;border:1px solid var(--line);margin:22px 0;overflow-x:auto}
+.code pre{margin:0;padding:16px 18px;font:13.5px/1.6 'SF Mono',Menlo,Consolas,monospace;color:#cfcabf}
+.code code{color:#cfcabf}
+.next{margin-top:64px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+font:600 11.5px 'SF Mono',Menlo,Consolas,monospace;letter-spacing:2.4px;text-transform:uppercase}
+footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);
+display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font:12px 'SF Mono',Menlo,Consolas,monospace;letter-spacing:1px}
+footer a{color:var(--ink)}
+@media(max-width:640px){td.date,td.no{display:none}td.kind{width:auto}.beak{opacity:.35}
+.masthead{padding-top:40px}table.index td{padding:17px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
+</head>
+<body>
+<div class="wrap"><div class="topbar"><span class="who">Luke McLaren</span><nav class="nav" aria-label="Site"><a href="index.html" aria-current="page">Posts</a><a href="#">About</a><a href="#">Training</a><a href="#">Tools</a><a href="#">Presentations</a><a href="https://github.com/datalocaltmp">GitHub</a><a href="https://twitter.com/datalocaltmp">Twitter</a></nav></div><div class="masthead"><svg class="beak" viewBox="0 0 320 120" aria-hidden="true">
+<path d="M8 18 L312 58 L96 74 L150 104 L58 66 L8 62 Z" fill="#e63946"/>
+<path d="M8 18 L312 58 L96 74 Z" fill="#f4f1ea" opacity=".14"/></svg><h1 class="site">SIGNAL<br><span class="n">11</span></h1><div class="redrule"></div><div class="tagline"><span>Reverse engineering</span><span>iOS &middot; Android &middot; native code</span><span>8 posts / 2023&ndash;24</span></div></div><p class="notice">Redesign concept / mirror &mdash; canonical site: <a href="https://s11research.com/">s11research.com</a>.</p><table class="index"><tbody><tr><td class="no">/01</td><td class="date">Dec 11, 2024</td><td class="ttl"><a href="post.html">Messenger Group Call DoS for iOS</a></td><td class="kind">reversing</td></tr><tr><td class="no">/02</td><td class="date">Jun 30, 2024</td><td class="ttl"><a href="#">Visualizing Android Code Execution Pt.3</a></td><td class="kind">debugging</td></tr><tr><td class="no">/03</td><td class="date">Jun 14, 2024</td><td class="ttl"><a href="#">Visualizing iOS Code Execution</a></td><td class="kind">reversing</td></tr><tr><td class="no">/04</td><td class="date">Jul 24, 2023</td><td class="ttl"><a href="#">Debugging Android with LEFF</a></td><td class="kind">debugging</td></tr><tr><td class="no">/05</td><td class="date">Jul 17, 2023</td><td class="ttl"><a href="#">Visualizing Android Code Execution Pt.2</a></td><td class="kind">debugging</td></tr><tr><td class="no">/06</td><td class="date">Jun 4, 2023</td><td class="ttl"><a href="#">Visualizing Android Code Execution Pt.1</a></td><td class="kind">debugging</td></tr><tr><td class="no">/07</td><td class="date">Jun 4, 2023</td><td class="ttl"><a href="#">iOS App Extraction</a></td><td class="kind">reversing</td></tr><tr><td class="no">/08</td><td class="date">Feb 1, 2023</td><td class="ttl"><a href="#">Debugging Android with lldb</a></td><td class="kind">debugging</td></tr></tbody></table><footer><span>v02 &mdash; raven-black minimal &middot; <a href="../versions/">back to versions</a></span><span>Signal 11 Research &middot; Luke McLaren &middot; canonical <a href="https://s11research.com/">s11research.com</a></span></footer></div>
+</body>
+</html>

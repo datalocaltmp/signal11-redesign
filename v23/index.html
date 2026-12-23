@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Posts — Signal 11</title>
+<meta name="description" content="Signal 11 — reverse engineering, iOS, Android, native code. By Luke McLaren.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f1210;color:#e9e4d8;font:17px/1.8 Georgia,'Iowan Old Style','Times New Roman',serif}
+a{color:#e9c46a;text-decoration:none}a:hover{text-decoration:underline}
+.band{display:block;width:100%;height:54px}
+.band.flip{transform:scaleY(-1)}
+.col{max-width:580px;margin:0 auto;padding:0 22px}
+header{text-align:center;padding:44px 0 8px}
+.brand{font:700 15px ui-monospace,Menlo,monospace;letter-spacing:.42em;text-transform:uppercase}
+.brand b{color:#d64570}
+h1.site{font-size:44px;font-weight:400;letter-spacing:.01em;margin:14px 0 6px}
+.tag{color:#a8b0a2;font-style:italic;margin:0}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 20px;margin:26px 0 6px;font:600 12px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+nav a{color:#cfd6c8}nav a:hover{color:#e9c46a}
+.notice{text-align:center;font-size:13px;color:#8b9484;font-style:italic}
+.thread{border:0;border-top:1px solid #2b332b;margin:34px auto;width:64px}
+.post{padding:22px 0;text-align:left}
+.post time{font:600 11.5px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:#7fb5a8}
+.post h2{font-size:27px;font-weight:400;line-height:1.25;margin:6px 0 4px}
+.post h2 a{color:#f2ecdd}.post h2 a:hover{color:#e9c46a;text-decoration:none}
+.post .t{font-style:italic;color:#a8b0a2;font-size:15px}
+.sep{display:flex;justify-content:center;gap:7px;padding:4px 0}
+.sep i{width:9px;height:9px;transform:rotate(45deg);display:block}
+article p{margin:0 0 20px;color:#ddd6c6}
+article h2{font-size:28px;font-weight:400;margin:44px 0 12px;color:#f2ecdd}
+article h2::before{content:"◆ ◆ ◆";display:block;font-size:10px;letter-spacing:.6em;color:#c8552e;margin-bottom:12px}
+article img{max-width:100%;border:1px solid #2b332b}
+pre{background:#0a0d0b;border:1px solid #2b332b;padding:16px;overflow:auto;font:12.5px/1.6 ui-monospace,Menlo,monospace;color:#cfe3c8}
+code{font-family:ui-monospace,Menlo,monospace}
+.ptitle{font-size:40px;font-weight:400;line-height:1.18;text-align:center;margin:18px 0 10px}
+.pmeta{text-align:center;font:600 11.5px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:#7fb5a8}
+.vfoot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:26px 0 34px;font:12px ui-monospace,monospace;color:#8b9484}
+</style></head><body><svg class="band" viewBox="0 0 720 54" preserveAspectRatio="none" aria-hidden="true" role="presentation">
+<defs><pattern id="wa" width="72" height="54" patternUnits="userSpaceOnUse">
+<rect width="72" height="54" fill="#101418"/>
+<path d="M0 54 L18 8 L36 54 Z" fill="#c8552e"/><path d="M36 54 L54 8 L72 54 Z" fill="#1f7a6d"/>
+<path d="M18 8 L36 54 L54 8 L36 22 Z" fill="#e9c46a"/>
+<rect x="0" y="0" width="72" height="5" fill="#e9e4d8"/><rect x="0" y="49" width="72" height="5" fill="#e9e4d8"/>
+<circle cx="36" cy="31" r="4.5" fill="#101418"/><circle cx="0" cy="31" r="4" fill="#d64570"/><circle cx="72" cy="31" r="4" fill="#d64570"/>
+</pattern></defs><rect width="720" height="54" fill="url(#wa)"/></svg><div class="col"><header><div class="brand">Signal <b>11</b></div>
+<h1 class="site">Signal 11 Research</h1><p class="tag">Reverse engineering · iOS · Android · native code — Luke McLaren</p><nav aria-label="Primary"><a href="index.html">Posts</a><a href="../about.html">About</a><a href="../training.html">Training</a><a href="../tools.html">Tools</a><a href="../presentations.html">Presentations</a><a href="https://github.com/datalocaltmp">GitHub</a><a href="#">Twitter</a></nav><p class="notice">Redesign concept / mirror — canonical site: <a href="https://s11research.com">s11research.com</a></p></header><main><p style="text-align:center;font-style:italic;color:#a8b0a2">Eight posts on taking native code apart — iOS and Android, debuggers and disassemblers — woven into one slim column.</p><hr class="thread"><section class="post"><time>Dec 11, 2024</time><h2><a href="post.html">Messenger Group Call DoS for iOS</a></h2><span class="t">reversing</span></section><div class="sep" aria-hidden="true"><i style="background:#c8552e"></i><i style="background:#e9c46a"></i><i style="background:#1f7a6d"></i></div><section class="post"><time>Jun 30, 2024</time><h2><a href="#">Visualizing Android Code Execution Pt.3</a></h2><span class="t">debugging</span></section><div class="sep" aria-hidden="true"><i style="background:#c8552e"></i><i style="background:#e9c46a"></i><i style="background:#1f7a6d"></i></div><section class="post"><time>Jun 14, 2024</time><h2><a href="#">Visualizing iOS Code Execution</a></h2><span class="t">reversing</span></section><div class="sep" aria-hidden="true"><i style="background:#c8552e"></i><i style="background:#e9c46a"></i><i style="background:#1f7a6d"></i></div><section class="post"><time>Jul 24, 2023</time><h2><a href="#">Debugging Android with LEFF</a></h2><span class="t">debugging</span></section><div class="sep" aria-hidden="true"><i style="background:#c8552e"></i><i style="background:#e9c46a"></i><i style="background:#1f7a6d"></i></div><section class="post"><time>Jul 17, 2023</time><h2><a href="#">Visualizing Android Code Execution Pt.2</a></h2><span class="t">debugging</span></section><div class="sep" aria-hidden="true"><i style="background:#c8552e"></i><i style="background:#e9c46a"></i><i style="background:#1f7a6d"></i></div><section class="post"><time>Jun 4, 2023</time><h2><a href="#">Visualizing Android Code Execution Pt.1</a></h2><span class="t">debugging</span></section><div class="sep" aria-hidden="true"><i style="background:#c8552e"></i><i style="background:#e9c46a"></i><i style="background:#1f7a6d"></i></div><section class="post"><time>Jun 4, 2023</time><h2><a href="#">iOS App Extraction</a></h2><span class="t">reversing</span></section><div class="sep" aria-hidden="true"><i style="background:#c8552e"></i><i style="background:#e9c46a"></i><i style="background:#1f7a6d"></i></div><section class="post"><time>Feb 1, 2023</time><h2><a href="#">Debugging Android with lldb</a></h2><span class="t">debugging</span></section></main><footer class="vfoot"><span>v23 — woven band, slim column</span><a href="../versions/">← back to versions</a></footer></div><svg class="band" viewBox="0 0 720 54" preserveAspectRatio="none" aria-hidden="true" role="presentation">
+<defs><pattern id="wb" width="72" height="54" patternUnits="userSpaceOnUse">
+<rect width="72" height="54" fill="#101418"/>
+<path d="M0 54 L18 8 L36 54 Z" fill="#c8552e"/><path d="M36 54 L54 8 L72 54 Z" fill="#1f7a6d"/>
+<path d="M18 8 L36 54 L54 8 L36 22 Z" fill="#e9c46a"/>
+<rect x="0" y="0" width="72" height="5" fill="#e9e4d8"/><rect x="0" y="49" width="72" height="5" fill="#e9e4d8"/>
+<circle cx="36" cy="31" r="4.5" fill="#101418"/><circle cx="0" cy="31" r="4" fill="#d64570"/><circle cx="72" cy="31" r="4" fill="#d64570"/>
+</pattern></defs><rect width="720" height="54" fill="url(#wb)"/></svg></body></html>

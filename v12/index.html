@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Posts | Signal 11</title><meta name="description" content="Signal 11 — Reverse engineering, iOS, Android, native code. By Luke McLaren."><style>
+*{box-sizing:border-box}body{margin:0;background:#050607;color:#c9d4c5;font:15px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:#7ee787;text-decoration:none}a:hover{color:#f4a259;text-decoration:underline}
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px 70px}
+.winbar{display:flex;gap:8px;align-items:center;border:1px solid #232a26;border-bottom:0;background:#0b0e0c;padding:10px 14px;margin-top:22px;font-size:12px;color:#7d8a7c}
+.winbar i{width:12px;height:12px;border-radius:50%;display:block}.winbar i:nth-child(1){background:#e63946}.winbar i:nth-child(2){background:#f4a259}.winbar i:nth-child(3){background:#2ec4b6}
+.dump{border:1px solid #232a26;background:#07090a;padding:26px 28px}
+.fault{border:1px solid #e63946;background:rgba(230,57,70,.08);padding:18px 20px;margin-bottom:22px}
+.fault .sig{color:#ff5c6c;font-weight:800;font-size:clamp(26px,5vw,44px);letter-spacing:-.5px;line-height:1.1}
+.fault .addr{color:#f4a259}.kv{display:grid;grid-template-columns:210px 1fr;gap:2px 18px;margin:18px 0}
+.kv dt{color:#7d8a7c}.kv dd{margin:0;color:#e6edda}.kv dd b{color:#ff5c6c}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 4px;font-size:13px}
+nav a{border:1px solid #2b352e;padding:5px 12px;color:#c9d4c5;background:#0b0e0c}nav a:hover{border-color:#7ee787;color:#7ee787;text-decoration:none}
+nav a::before{content:"$ ";color:#2ec4b6}
+.notice{color:#7d8a7c;font-size:12.5px}.notice::before{content:"// "}
+h2.sec{font-size:15px;color:#e6edda;margin:34px 0 6px}h2.sec .th{color:#ff5c6c}
+.frames{border-top:1px solid #232a26}
+.frame{display:grid;grid-template-columns:56px 190px 1fr auto;gap:16px;align-items:baseline;padding:15px 12px;border-bottom:1px solid #1a201c}
+.frame:hover{background:#0b100d}.frame .no{color:#2ec4b6;font-weight:700}.frame .pc{color:#7d8a7c;font-size:13px}
+.frame .sym a{color:#e6edda;font-weight:700;font-size:17px}.frame .sym .fn{color:#7ee787;font-weight:400;font-size:13px;display:block}
+.frame .when{text-align:right;color:#7d8a7c;font-size:12.5px;white-space:nowrap}.frame .when .t{color:#f4a259}
+.frame.faulting{background:rgba(230,57,70,.1);border-left:5px solid #e63946;padding-left:8px}
+.frame.faulting .no{color:#ff5c6c}.frame.faulting .sym a{color:#fff}
+.cursor{display:inline-block;width:9px;height:17px;background:#7ee787;vertical-align:-3px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.regs{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#232a26;border:1px solid #232a26;margin-top:26px}
+.regs div{background:#07090a;padding:12px 14px;font-size:12.5px;color:#7d8a7c}.regs b{display:block;color:#e6edda;font-size:14px}
+.vfoot{margin-top:40px;border-top:1px solid #232a26;padding-top:14px;font-size:12.5px;color:#7d8a7c}
+.postwrap{max-width:900px}.crumb{margin:22px 0 0;color:#7d8a7c;font-size:13px}
+h1.post{font-size:clamp(30px,5.5vw,50px);line-height:1.12;color:#fff;margin:14px 0 10px;letter-spacing:-.5px}
+.pmeta{color:#7d8a7c;font-size:13px;border-bottom:1px dashed #2b352e;padding-bottom:16px;margin-bottom:10px}
+.pmeta b{color:#ff5c6c}
+article{font:17px/1.75 Georgia,serif;color:#d8dcc9}article h2{font:700 24px ui-monospace,Menlo,monospace;color:#e6edda;margin:1.7em 0 .5em}
+article h2::before{content:"## ";color:#e63946}
+article img{max-width:100%;height:auto;border:1px solid #232a26}
+article pre{background:#030404;border:1px solid #232a26;border-left:5px solid #e63946;padding:16px;overflow-x:auto;font:13px/1.55 ui-monospace,Menlo,monospace;color:#b7e4c7}
+article code{font-family:ui-monospace,Menlo,monospace;font-size:.87em;color:#f4a259}article pre code{color:inherit}
+@media(max-width:760px){.frame{grid-template-columns:44px 1fr}.frame .pc,.frame .when{display:none}.kv{grid-template-columns:130px 1fr}.regs{grid-template-columns:1fr 1fr}.dump{padding:18px}}
+</style></head><body><div class="wrap"><div class="winbar"><i></i><i></i><i></i><span>signal11 — crash report — Luke McLaren</span></div>
+<div class="dump"><div class="fault"><div class="sig">EXC_BAD_ACCESS (SIGSEGV)</div><div>Fault address: <span class="addr">0x000000000000000b</span> &middot; signal 11 &middot; the blog, dereferenced</div></div>
+<dl class="kv"><dt>Process</dt><dd>signal11 [11]</dd><dt>Author</dt><dd>Luke McLaren</dd><dt>Subject</dt><dd>Reverse engineering &middot; iOS &middot; Android &middot; native code</dd><dt>Exception Type</dt><dd><b>SIGSEGV</b> — segmentation fault, handled by writing it up</dd><dt>Canonical</dt><dd>Redesign concept / mirror &middot; canonical <a href="https://s11research.com">s11research.com</a></dd></dl>
+<nav><a href="index.html">Posts</a><a href="../about.html">About</a><a href="../training.html">Training</a><a href="../tools.html">Tools</a><a href="../presentations.html">Presentations</a><a href="https://github.com/datalocaltmp">GitHub</a><a href="#">Twitter</a></nav>
+<h2 class="sec"><span class="th">Thread 0 Crashed</span> — post index, newest frame first</h2>
+<div class="frames"><div class="frame faulting"><span class="no">#0</span><span class="pc">0x0000000104a2c0</span><span class="sym"><a href="post.html">Messenger Group Call DoS for iOS</a><span class="fn">signal11::messenger_group_call_dos() + 128</span></span><span class="when">Dec 11, 2024<br><span class="t">reversing</span></span></div><div class="frame "><span class="no">#1</span><span class="pc">0x0000000104c200</span><span class="sym"><a href="#">Visualizing Android Code Execution Pt.3</a><span class="fn">signal11::visualize_android_exec_pt3() + 192</span></span><span class="when">Jun 30, 2024<br><span class="t">debugging</span></span></div><div class="frame "><span class="no">#2</span><span class="pc">0x0000000104e140</span><span class="sym"><a href="#">Visualizing iOS Code Execution</a><span class="fn">signal11::visualize_ios_exec() + 256</span></span><span class="when">Jun 14, 2024<br><span class="t">reversing</span></span></div><div class="frame "><span class="no">#3</span><span class="pc">0x00000001050080</span><span class="sym"><a href="#">Debugging Android with LEFF</a><span class="fn">signal11::debug_android_leff() + 320</span></span><span class="when">Jul 24, 2023<br><span class="t">debugging</span></span></div><div class="frame "><span class="no">#4</span><span class="pc">0x00000001051fc0</span><span class="sym"><a href="#">Visualizing Android Code Execution Pt.2</a><span class="fn">signal11::visualize_android_exec_pt2() + 384</span></span><span class="when">Jul 17, 2023<br><span class="t">debugging</span></span></div><div class="frame "><span class="no">#5</span><span class="pc">0x00000001053f00</span><span class="sym"><a href="#">Visualizing Android Code Execution Pt.1</a><span class="fn">signal11::visualize_android_exec_pt1() + 448</span></span><span class="when">Jun 4, 2023<br><span class="t">debugging</span></span></div><div class="frame "><span class="no">#6</span><span class="pc">0x00000001055e40</span><span class="sym"><a href="#">iOS App Extraction</a><span class="fn">signal11::ios_app_extraction() + 512</span></span><span class="when">Jun 4, 2023<br><span class="t">reversing</span></span></div><div class="frame "><span class="no">#7</span><span class="pc">0x00000001057d80</span><span class="sym"><a href="#">Debugging Android with lldb</a><span class="fn">signal11::debug_android_lldb() + 576</span></span><span class="when">Feb 1, 2023<br><span class="t">debugging</span></span></div></div>
+<div class="regs"><div>posts<b>8 frames</b></div><div>reversing<b>3</b></div><div>debugging<b>5</b></div><div>status<b>patched, mostly</b></div></div>
+<p class="notice">frame #0 is the faulting post. Select it to inspect. <span class="cursor"></span></p>
+</div><footer class="vfoot">v12 — crash dump / backtrace &middot; <a href="../versions/">back to versions</a></footer></div></body></html>

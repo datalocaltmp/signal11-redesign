@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Posts — Signal 11</title>
+<meta name="description" content="Signal 11 — reverse engineering, iOS, Android, native code. By Luke McLaren.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08080d;color:#f2f2f7;font:16px/1.65 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,48px) 70px}
+header{padding:34px 0 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand{font:900 clamp(34px,6vw,58px)/0.95 Arial,Helvetica,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
+.brand em{font-style:normal;color:#ff2e88}.tag{color:#9a9ab0;font-size:14px;margin-top:8px}
+nav{display:flex;gap:16px;flex-wrap:wrap;font:700 12.5px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+nav a{color:#c9c9da}nav a:hover{color:#ffd400}
+.notice{font-size:12.5px;color:#8a8aa2}.notice a{color:#00b0ff}
+.row{display:grid;grid-template-columns:minmax(150px,300px) 1fr auto;align-items:center;gap:clamp(14px,3vw,44px);
+ padding:8px 0;border-top:1px solid #1d1d2b;position:relative}
+.row:hover{background:#0e0e18}
+.num{font:900 clamp(92px,17vw,196px)/0.86 Arial,Helvetica,sans-serif;letter-spacing:-.05em;color:var(--c)}
+.row:nth-child(even) .num{color:transparent;-webkit-text-stroke:3px var(--c)}
+.row h2{font-size:clamp(22px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.row h2 a:hover{color:var(--c)}
+.sub{font-family:ui-monospace,monospace;font-size:13px;color:#9a9ab0;margin-top:10px;text-transform:uppercase;letter-spacing:.1em}
+.sub b{color:var(--c)}.dek{color:#b9b9cc;margin:10px 0 0;font-size:16.5px}
+.arrow{font-size:40px;color:var(--c);font-weight:900}
+@media(max-width:640px){.row{grid-template-columns:104px 1fr}.arrow{display:none}.num{font-size:88px}}
+.posthead{display:grid;grid-template-columns:minmax(160px,320px) 1fr;gap:clamp(16px,4vw,54px);align-items:center;padding:26px 0 8px}
+.bignum{font:900 clamp(130px,24vw,280px)/0.82 Arial,sans-serif;letter-spacing:-.05em;color:#ff2e88}
+h1{font-size:clamp(34px,5.6vw,62px);line-height:1.02;letter-spacing:-.025em;margin:0}
+.meta{font-family:ui-monospace,monospace;color:#9a9ab0;font-size:13px;margin-top:16px;text-transform:uppercase;letter-spacing:.1em}
+article{max-width:760px;margin-left:clamp(0px,12vw,180px);counter-reset:sec}
+article p{margin:0 0 18px;color:#dedee9}article h2{counter-increment:sec;font-size:30px;margin:46px 0 12px;position:relative}
+article h2::before{content:"0" counter(sec);display:block;font:900 64px/1 Arial,sans-serif;color:transparent;-webkit-text-stroke:2px #ff8a00;margin-bottom:6px}
+article img{max-width:100%;border-radius:12px;border:1px solid #26263a}
+pre{background:#0d0d16;border:1px solid #26263a;border-radius:10px;padding:16px;overflow:auto;font:13px/1.55 ui-monospace,Menlo,monospace;color:#b9f6ca}
+code{font-family:ui-monospace,Menlo,monospace}article a{color:#00b0ff}
+.vfoot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:64px;padding-top:16px;border-top:1px solid #1d1d2b;font:12px ui-monospace,monospace;color:#8a8aa2}
+.vfoot a{color:#ffd400}
+@media(max-width:700px){article{margin-left:0}.posthead{grid-template-columns:1fr}.bignum{font-size:120px}}
+</style></head><body><div class="wrap"><header><div><div class="brand">Signal <em>11</em></div><p class="tag">Reverse engineering · iOS · Android · native code — Luke McLaren</p><p class="notice">Redesign concept / mirror — canonical site: <a href="https://s11research.com">s11research.com</a></p></div><nav aria-label="Primary"><a href="index.html">Posts</a><a href="../about.html">About</a><a href="../training.html">Training</a><a href="../tools.html">Tools</a><a href="../presentations.html">Presentations</a><a href="https://github.com/datalocaltmp">GitHub</a><a href="#">Twitter</a></nav></header><main><section class="row" style="--c:#ff2e88"><div class="num">01</div>
+<div><h2><a href="post.html">Messenger Group Call DoS for iOS</a></h2><p class="dek">An emoji reaction that crashes the iOS app.</p><p class="sub">Dec 11, 2024 &nbsp;·&nbsp; <b>reversing</b> &nbsp;·&nbsp; Luke McLaren</p></div>
+<div class="arrow">→</div></section><section class="row" style="--c:#ff8a00"><div class="num">02</div>
+<div><h2><a href="#">Visualizing Android Code Execution Pt.3</a></h2><p class="dek">Third instalment: watching Android code execute.</p><p class="sub">Jun 30, 2024 &nbsp;·&nbsp; <b>debugging</b> &nbsp;·&nbsp; Luke McLaren</p></div>
+<div class="arrow">→</div></section><section class="row" style="--c:#ffd400"><div class="num">03</div>
+<div><h2><a href="#">Visualizing iOS Code Execution</a></h2><p class="dek">The iOS counterpart — execution, made visible.</p><p class="sub">Jun 14, 2024 &nbsp;·&nbsp; <b>reversing</b> &nbsp;·&nbsp; Luke McLaren</p></div>
+<div class="arrow">→</div></section><section class="row" style="--c:#00e676"><div class="num">04</div>
+<div><h2><a href="#">Debugging Android with LEFF</a></h2><p class="dek">LEFF enters the Android debugging toolkit.</p><p class="sub">Jul 24, 2023 &nbsp;·&nbsp; <b>debugging</b> &nbsp;·&nbsp; Luke McLaren</p></div>
+<div class="arrow">→</div></section><section class="row" style="--c:#00b0ff"><div class="num">05</div>
+<div><h2><a href="#">Visualizing Android Code Execution Pt.2</a></h2><p class="dek">Second instalment in the Android visualisation series.</p><p class="sub">Jul 17, 2023 &nbsp;·&nbsp; <b>debugging</b> &nbsp;·&nbsp; Luke McLaren</p></div>
+<div class="arrow">→</div></section><section class="row" style="--c:#7c4dff"><div class="num">06</div>
+<div><h2><a href="#">Visualizing Android Code Execution Pt.1</a></h2><p class="dek">Where the Android code-execution series begins.</p><p class="sub">Jun 4, 2023 &nbsp;·&nbsp; <b>debugging</b> &nbsp;·&nbsp; Luke McLaren</p></div>
+<div class="arrow">→</div></section><section class="row" style="--c:#ff5252"><div class="num">07</div>
+<div><h2><a href="#">iOS App Extraction</a></h2><p class="dek">Getting iOS apps off the device for analysis.</p><p class="sub">Jun 4, 2023 &nbsp;·&nbsp; <b>reversing</b> &nbsp;·&nbsp; Luke McLaren</p></div>
+<div class="arrow">→</div></section><section class="row" style="--c:#18ffff"><div class="num">08</div>
+<div><h2><a href="#">Debugging Android with lldb</a></h2><p class="dek">lldb against Android, from the ground up.</p><p class="sub">Feb 1, 2023 &nbsp;·&nbsp; <b>debugging</b> &nbsp;·&nbsp; Luke McLaren</p></div>
+<div class="arrow">→</div></section></main><footer class="vfoot"><span>v22 — big numeral index</span><a href="../versions/">← back to versions</a></footer></div></body></html>

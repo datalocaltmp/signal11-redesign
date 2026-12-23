@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Posts | Signal 11</title><meta name="description" content="Signal 11 — Reverse engineering, iOS, Android, native code. By Luke McLaren."><style>
+*{box-sizing:border-box}body{margin:0;background:#0c0d12;color:#ece7dd;font:16px/1.6 Helvetica,Arial,sans-serif}
+a{color:#2ec4b6;text-decoration:none}a:hover{color:#f4a259}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px 70px}
+.topbar{display:flex;justify-content:space-between;align-items:baseline;gap:18px;flex-wrap:wrap;padding:20px 0 14px;border-bottom:1px solid #2a2c38}
+.brand{font:900 30px Helvetica,Arial,sans-serif;letter-spacing:-1px}.brand b{color:#e63946}
+nav{display:flex;gap:20px;flex-wrap:wrap;font:700 12px Helvetica,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}nav a{color:#ece7dd}nav a:hover{color:#f4a259}
+.stage{position:relative;margin-top:26px;border:1px solid #2a2c38;overflow:hidden;background:#123a8f}
+.blocks{position:absolute;inset:0;display:grid;grid-template-columns:1.2fr .8fr 1fr;grid-template-rows:1fr 1fr}
+.blocks i{display:block}.blocks i:nth-child(1){background:#123a8f}.blocks i:nth-child(2){background:#e63946}.blocks i:nth-child(3){background:#f4a259}
+.blocks i:nth-child(4){background:#0e7c74}.blocks i:nth-child(5){background:#17130f}.blocks i:nth-child(6){background:#5b2a86}
+.stagein{position:relative;display:grid;grid-template-columns:300px 1fr 260px;align-items:end;min-height:560px}
+.figure{height:540px;width:auto;justify-self:center;align-self:end;filter:drop-shadow(14px 0 0 rgba(0,0,0,.25))}
+.plate{align-self:center;background:#0c0d12;border:1px solid #ece7dd;padding:24px;margin:26px}
+.plate .fig{font:700 11px Helvetica,Arial,sans-serif;letter-spacing:4px;color:#f4a259;text-transform:uppercase}
+.plate h1{font:900 clamp(40px,6vw,68px)/.98 Helvetica,Arial,sans-serif;letter-spacing:-2px;margin:10px 0}.plate h1 b{color:#e63946}
+.plate p{margin:0;color:#c9c3b4;font-size:17px}
+.spec{align-self:end;margin:26px;background:rgba(12,13,18,.92);border:1px solid #2a2c38;padding:16px;font:12px/1.9 ui-monospace,Menlo,monospace;letter-spacing:1px;text-transform:uppercase}
+.spec b{color:#f4a259}.spec span{float:right;color:#ece7dd}
+.caption{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border:1px solid #2a2c38;border-top:0;padding:13px 18px;font:13px Georgia,serif;font-style:italic;color:#c9c3b4;background:#101118}
+.caption b{font-style:normal;font-family:Helvetica,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;font-size:11px;color:#8f8a7d}
+.notice{font:12px Helvetica,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#8f8a7d;margin:16px 0 0}
+h2.sec{font:800 13px Helvetica,Arial,sans-serif;letter-spacing:4px;text-transform:uppercase;margin:42px 0 0;padding-bottom:10px;border-bottom:3px solid #ece7dd}
+table{width:100%;border-collapse:collapse}td{padding:16px 10px;border-bottom:1px solid #262833;vertical-align:middle}
+td.no{font:800 13px ui-monospace,monospace;color:#8f8a7d;width:52px}td.date{width:128px;color:#a49d8c;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+td.ttl a{color:#ece7dd;font:800 21px/1.25 Helvetica,Arial,sans-serif}td.ttl a:hover{color:#f4a259}
+.chip{display:inline-block;padding:3px 10px;font:700 11px Helvetica,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#0c0d12}
+.chip.rev{background:#e63946;color:#fff}.chip.dbg{background:#2ec4b6}
+tr:hover td{background:#12131c}
+.vfoot{margin-top:44px;border-top:1px solid #2a2c38;padding-top:16px;font:12px Helvetica,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#8f8a7d}
+.postwrap{max-width:880px}.ministage{position:relative;margin-top:24px;border:1px solid #2a2c38;overflow:hidden}
+.ministage .blocks{grid-template-columns:1fr 1fr 1fr 1fr;grid-template-rows:1fr}
+.ministage .in{position:relative;display:flex;align-items:flex-end;gap:22px;padding:0 26px}
+.ministage .figure{height:190px}.ministage .cap{padding:20px 0 24px;font:italic 16px Georgia,serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+h1.post{font:900 clamp(38px,6vw,60px)/1.02 Helvetica,Arial,sans-serif;letter-spacing:-1.5px;margin:30px 0 10px}
+.pmeta{font:12px Helvetica,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#a49d8c;border-bottom:3px solid #e63946;padding-bottom:14px;margin-bottom:8px}
+article{font:18px/1.75 Georgia,serif;color:#ddd6c6}article h2{font:800 27px Helvetica,Arial,sans-serif;color:#ece7dd;margin:1.7em 0 .5em}
+article img{max-width:100%;height:auto;border:1px solid #2a2c38}article pre{background:#06070a;border-left:5px solid #f4a259;padding:16px;overflow-x:auto;font:13px/1.55 ui-monospace,Menlo,monospace;color:#d7e8e2}
+article code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;color:#ffb59d}article pre code{color:inherit}
+@media(max-width:860px){.stagein{grid-template-columns:1fr;min-height:0}.figure{height:380px}.plate{order:-1}.spec{display:none}td.date{display:none}}
+</style></head><body><div class="wrap"><div class="topbar"><div class="brand">SIGNAL <b>11</b></div><nav><a href="index.html">Posts</a><a href="../about.html">About</a><a href="../training.html">Training</a><a href="../tools.html">Tools</a><a href="../presentations.html">Presentations</a><a href="https://github.com/datalocaltmp">GitHub</a><a href="#">Twitter</a></nav></div>
+<section class="stage"><div class="blocks"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="stagein">
+<div class="plate"><div class="fig">Fig. 01 — The researcher</div><h1>SIGNAL <b>11</b></h1><p>Reverse engineering &middot; iOS &middot; Android &middot; native code. By Luke McLaren. He has read the binary. He is unimpressed. He will read it again.</p></div>
+<svg class="figure" viewBox="0 0 360 520" role="img" aria-label="Abstract geometric figure standing frontally">
+<rect x="118" y="196" width="124" height="150" fill="#c1271b"/>
+<path d="M118 196 L58 330 L92 348 L126 262 Z" fill="#e8dcc3"/><path d="M242 196 L302 330 L268 348 L234 262 Z" fill="#e8dcc3"/>
+<circle cx="72" cy="352" r="17" fill="#e8b98a"/><circle cx="288" cy="352" r="17" fill="#e8b98a"/>
+<rect x="160" y="150" width="40" height="52" fill="#e8b98a"/>
+<circle cx="180" cy="96" r="66" fill="#e8b98a"/>
+<path d="M114 92 A66 66 0 0 1 246 92 L246 74 A66 58 0 0 0 114 74 Z" fill="#17130f"/>
+<circle cx="154" cy="100" r="6" fill="#17130f"/><circle cx="206" cy="100" r="6" fill="#17130f"/>
+<path d="M138 82 H170 M190 82 H222" stroke="#17130f" stroke-width="6"/>
+<path d="M158 140 H202" stroke="#17130f" stroke-width="6"/>
+<rect x="168" y="196" width="24" height="150" fill="#17130f"/><circle cx="180" cy="228" r="7" fill="#f4a259"/><circle cx="180" cy="266" r="7" fill="#f4a259"/><circle cx="180" cy="304" r="7" fill="#f4a259"/>
+<rect x="122" y="346" width="52" height="132" fill="#0e7c74"/><rect x="186" y="346" width="52" height="132" fill="#0e7c74"/>
+<rect x="104" y="478" width="76" height="20" fill="#17130f"/><rect x="180" y="478" width="76" height="20" fill="#17130f"/>
+<rect x="86" y="30" width="20" height="20" fill="#f4a259"/><rect x="254" y="30" width="20" height="20" fill="#2ec4b6"/>
+</svg>
+<div class="spec"><div><b>Subject</b><span>frontal</span></div><div><b>Posture</b><span>unmoved</span></div><div><b>Backdrop</b><span>saturated</span></div><div><b>Expression</b><span>see fig.</span></div><div><b>Tools</b><span>lldb, patience</span></div></div>
+</div></section>
+<div class="caption"><span>“The researcher, at rest.” He is not resting. He is waiting for a breakpoint.</span><b>Archive plate · undated</b></div>
+<p class="notice">Redesign concept / mirror &middot; canonical <a href="https://s11research.com">s11research.com</a></p>
+<h2 class="sec">Posts — the table below the portrait</h2><table><tr><td class="no">01</td><td class="date">Dec 11, 2024</td><td class="ttl"><a href="post.html">Messenger Group Call DoS for iOS</a></td><td><span class="chip rev">reversing</span></td></tr><tr><td class="no">02</td><td class="date">Jun 30, 2024</td><td class="ttl"><a href="#">Visualizing Android Code Execution Pt.3</a></td><td><span class="chip dbg">debugging</span></td></tr><tr><td class="no">03</td><td class="date">Jun 14, 2024</td><td class="ttl"><a href="#">Visualizing iOS Code Execution</a></td><td><span class="chip rev">reversing</span></td></tr><tr><td class="no">04</td><td class="date">Jul 24, 2023</td><td class="ttl"><a href="#">Debugging Android with LEFF</a></td><td><span class="chip dbg">debugging</span></td></tr><tr><td class="no">05</td><td class="date">Jul 17, 2023</td><td class="ttl"><a href="#">Visualizing Android Code Execution Pt.2</a></td><td><span class="chip dbg">debugging</span></td></tr><tr><td class="no">06</td><td class="date">Jun 4, 2023</td><td class="ttl"><a href="#">Visualizing Android Code Execution Pt.1</a></td><td><span class="chip dbg">debugging</span></td></tr><tr><td class="no">07</td><td class="date">Jun 4, 2023</td><td class="ttl"><a href="#">iOS App Extraction</a></td><td><span class="chip rev">reversing</span></td></tr><tr><td class="no">08</td><td class="date">Feb 1, 2023</td><td class="ttl"><a href="#">Debugging Android with lldb</a></td><td><span class="chip dbg">debugging</span></td></tr></table><footer class="vfoot">v10 — deadpan agency portrait header &middot; <a href="../versions/">back to versions</a></footer></div></body></html>
