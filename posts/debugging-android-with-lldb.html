@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Debugging Android with lldb | Signal 11 — redesign concept</title>
+<meta name="description" content="Dark redesign concept mirror of Signal 11 Research (s11research.com) by Luke McLaren.">
+<style>
+:root{--bg:#0a0a0c;--panel:#121216;--ink:#ece7dd;--muted:#9a958a;--red:#e63946;--teal:#00b4a2;--ochre:#f4a259;--line:#26262e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Georgia,'Times New Roman',serif}
+a{color:var(--teal);text-decoration:none}a:hover{color:var(--ochre);text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px 80px}
+header.top{border-bottom:3px solid var(--red);padding:26px 0 18px;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:18px}.crest{width:110px;flex:none}
+h1.site{font:800 42px/1.05 'Helvetica Neue',Arial,sans-serif;letter-spacing:-1px;margin:0}
+h1.site .n{color:var(--red)}
+.tag{color:var(--muted);font:13px 'Helvetica Neue',Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font:600 13px 'Helvetica Neue',Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+nav a{color:var(--ink)}nav a:hover{color:var(--red);text-decoration:none}
+.notice{background:var(--panel);border-left:4px solid var(--ochre);padding:10px 14px;font:14px 'Helvetica Neue',Arial,sans-serif;color:var(--muted);margin:0 0 30px}
+table.index{width:100%;border-collapse:collapse;font-family:'Helvetica Neue',Arial,sans-serif}
+table.index td{padding:14px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.index td.date{color:var(--muted);font-size:13px;white-space:nowrap;width:105px;padding-top:18px}
+table.index td.ttl a{color:var(--ink);font-size:20px;font-weight:700;line-height:1.3}
+table.index td.ttl a:hover{color:var(--red);text-decoration:none}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px}
+.tags{color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+h1.post{font:800 36px/1.15 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.5px;margin:0 0 8px}
+.meta{color:var(--muted);font:13px 'Helvetica Neue',Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:28px}
+.meta .bar{display:inline-block;width:44px;height:5px;margin-right:12px;vertical-align:middle}
+article h2,article h3,article h4{font-family:'Helvetica Neue',Arial,sans-serif;line-height:1.25;margin:1.6em 0 .5em}
+article h2{font-size:26px;border-bottom:1px solid var(--line);padding-bottom:6px}
+article img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px}
+pre{background:#050507;border:1px solid var(--line);border-left:4px solid var(--teal);padding:14px 16px;overflow-x:auto;font:13.5px/1.55 'SF Mono',Menlo,Consolas,monospace;border-radius:4px}
+code{font-family:'SF Mono',Menlo,Consolas,monospace;font-size:.88em;color:var(--ochre)}
+pre code{color:#d8d2c4}
+blockquote{border-left:4px solid var(--red);margin:1em 0;padding:.2em 0 .2em 16px;color:var(--muted)}
+table{border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 10px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding-top:18px;color:var(--muted);font:13px 'Helvetica Neue',Arial,sans-serif}
+.copybtn{float:right;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:4px;font:11px 'Helvetica Neue',Arial,sans-serif;padding:3px 9px;cursor:pointer}
+.copybtn:hover{color:var(--teal)}
+@media(max-width:600px){h1.site{font-size:32px}.crest{width:76px}table.index td.date{display:none}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand"><svg class="crest" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 30 Q30 2 60 30 Q90 58 116 30 Q90 10 60 30 Q30 50 4 30Z" fill="none" stroke="#e63946" stroke-width="5"/><ellipse cx="60" cy="30" rx="16" ry="10" fill="#00b4a2"/><ellipse cx="60" cy="30" rx="7" ry="4.5" fill="#0a0a0c"/><path d="M14 14 Q30 4 44 12" fill="none" stroke="#f4a259" stroke-width="5" stroke-linecap="round"/><path d="M76 48 Q92 56 106 46" fill="none" stroke="#f4a259" stroke-width="5" stroke-linecap="round"/></svg><div>
+<h1 class="site">SIGNAL <span class="n">11</span></h1>
+<div class="tag">Reverse engineering · iOS · Android · native code</div></div></div>
+<nav><a href="../index.html">Posts</a><a href="../about.html">About</a><a href="../training.html">Training</a><a href="../tools.html">Tools</a><a href="../presentations.html">Presentations</a><a href="https://github.com/datalocaltmp">GitHub</a><a href="https://twitter.com/datalocaltmp">Twitter</a></nav></header>
+<h1 class="post">Debugging Android with lldb</h1>
+<div class="meta"><span class="bar" style="background:#bc4749"></span>Feb 1, 2023 · debugging · <a href="https://s11research.com/posts/debugging-android-with-lldb/">original</a></div>
+<article><div class="content"><p>With the (new?) M1 Macbooks I’ve been experimenting with conducting security assessments on Apps within Android emulators which benefit from the native Arm architecture. Unfortunately as of Android ndk 24, GDB has been removed and for LLDB instead (changelog <a href="https://github.com/android/ndk/wiki/Changelog-r24">here</a>) and the M1 Macbook doesn’t support gdb all that well yet.</p><p>While I had been getting along just fine with the gdbserver setup described in this fantastic blog written by <a href="https://simoneaonzo.it/gdb-android/">Simone Aonzo</a> I figure Google is telling me it’s time to move on. So what better to do than describe how I replaced gdb/gdbserver/gef with lldb/lldb-server/voltron.</p><h2><span class="me-2">Pre-requisites</span><a href="#pre-requisites"><i></i></a></h2><ul><li>Android emulator with root privledges<li>Latest Android NDK (at the time of writting it is android-ndk-r25b-darwin.dmg, latest available <a href="https://developer.android.com/ndk/downloads">here</a>)</li></li></ul><h2><span class="me-2">Emulator Setup</span><a href="#emulator-setup"><i></i></a></h2><p>From the root directory of the NDK find the lldb-server appropriate to your device, if you’re debugging and emulator on an M1 Macbook you’ll want aarch64.</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+3
+4
+5
+6
+</pre><td><pre><span class="nv">$ </span><span class="nb">cd</span> ~/Downloads/android-ndk-r25b
+<span class="nv">$ </span>find ./ <span class="nt">-name</span> <span class="s1">'lldb-server'</span>
+.//toolchains/llvm/prebuilt/linux-x86_64/lib64/clang/14.0.6/lib/linux/i386/lldb-server
+.//toolchains/llvm/prebuilt/linux-x86_64/lib64/clang/14.0.6/lib/linux/arm/lldb-server
+.//toolchains/llvm/prebuilt/linux-x86_64/lib64/clang/14.0.6/lib/linux/aarch64/lldb-server
+.//toolchains/llvm/prebuilt/linux-x86_64/lib64/clang/14.0.6/lib/linux/x86_64/lldb-server
+</pre></td></td></tr></tbody></table></code></div></div><p>Copy the lldb-server binary to your emulators temporary folder which is /data/local/tmp</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+</pre><td><pre><span class="nv">$ </span>adb push .//toolchains/llvm/prebuilt/linux-x86_64/lib64/clang/14.0.6/lib/linux/aarch64/lldb-server /data/local/tmp
+<span class="nv">$ </span>adb shell <span class="s2">"chmod 777 /data/local/tmp/lldb-server"</span>
+</pre></td></td></tr></tbody></table></code></div></div><p>Before continuing we’ll need to setup networking by configuring adb to forward the emulators local port.</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+</pre><td><pre><span class="nv">$ </span>adb forward tcp:1337 tcp:1337
+</pre></td></td></tr></tbody></table></code></div></div><p>And finally enter an adb shell, disable selinux, and start the binary you’d like to target with lldb. For this example we can debug the dexdump binary.</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+3
+4
+</pre><td><pre><span class="nv">$ </span>adb shell
+<span class="c"># su</span>
+<span class="c"># setenforce 0</span>
+<span class="c"># /data/local/tmp/lldb-server </span>
+</pre></td></td></tr></tbody></table></code></div></div><p>Finally we’ll target the ziptool binary within the Android emulator as a toy example. This binary can be used as in the following image with any .apk file on disk.</p><p>Finally, run lldb-server from /data/local/tmp with the following command:</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+</pre><td><pre><span class="c"># ./lldb-server platform --server --listen 127.0.0.1:1337</span>
+</pre></td></td></tr></tbody></table></code></div></div><h2><span class="me-2">LLDB and Voltron</span><a href="#lldb-and-voltron"><i></i></a></h2><p>First download voltron from here and add a .lldbinit file into your home directory.</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+</pre><td><pre><span class="nv">$ </span>git clone https://github.com/snare/voltron
+<span class="nv">$ </span><span class="nb">cd </span>voltron
+<span class="nv">$ </span>./install.sh
+<span class="nv">$ </span>find /Users/user/Library/Python/ <span class="nt">-name</span> <span class="s1">'entry.py'</span>
+/Users/user/Library/Python/3.8/lib/python/site-packages/voltron/entry.py
+<span class="nv">$ </span><span class="nb">echo</span> <span class="s1">'command script import /Users/user/Library/Python/3.8/lib/python/site-packages/voltron/entry.py'</span> <span class="o">&gt;</span> ~/.lldbinit
+<span class="nv">$ </span><span class="nb">cat</span> ~/.lldbinit
+<span class="nb">command </span>script import /Users/user/Library/Python/3.8/lib/python/site-packages/voltron/entry.py
+</pre></td></td></tr></tbody></table></code></div></div><p>Also you’ll need to change the default voltron port from 5555 so as to not collide with adb. This can be done by creating a config file under the ~/.voltron directory and modifying the port 5555 to whatever you’d like (I use 5222 here).</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+</pre><td><pre><span class="nv">$ </span><span class="nb">cat </span>voltron/voltron/config/default.cfg <span class="o">&gt;</span> ~/.voltron/config
+<span class="nv">$ </span>vim ~/.voltron/config
+
+server:
+    listen:
+        domain: <span class="s2">"~/.voltron/sock"</span>
+        tcp:
+        - 127.0.0.1
+        - 5222 &lt;- change this to 5222.
+view:
+    api_url: http://localhost:5222/api/request &lt;- and this to 5222.
+</pre></td></td></tr></tbody></table></code></div></div><p>If Voltron has installed successfully it will look like the following when you run lldb</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+</pre><td><pre><span class="nv">$ </span>lldb
+Voltron loaded.
+</pre></td></td></tr></tbody></table></code></div></div><p>Once you have lldb started and the device is running lldb-server, start by selecting the platform and connecting to the device.</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+</pre><td><pre><span class="nv">$ </span>lldb
+Voltron loaded.
+<span class="o">(</span>lldb<span class="o">)</span> platform <span class="k">select </span>remote-android
+	Platform: remote-android
+	Connected: no
+	
+<span class="o">(</span>lldb<span class="o">)</span> platform connect connect://localhost:1337
+	Platform: remote-android
+	Triple: aarch64-unknown-linux-android
+	OS Version: 31 <span class="o">(</span>5.10.110-android12-9-00004-gb92ac325368e-ab8731800<span class="o">)</span>
+	Hostname: localhost
+	Connected: <span class="nb">yes
+	</span>WorkingDir: /data/local/tmp
+    Kernel: <span class="c">#1 SMP PREEMPT Tue Jun 14 13:40:53 UTC 2022</span>
+</pre></td></td></tr></tbody></table></code></div></div><p>Then create a target for lldb, in this instance ziptool, and then run ziptool with arguments similar to below.</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+3
+4
+</pre><td><pre>(lldb) target create /system/bin/ziptool
+	Current executable set to '/system/bin/ziptool' (aarch64).
+
+(lldb) process launch --stop-at-entry -- zipinfo /data/local/tmp/AdsDynamite.apk
+</pre></td></td></tr></tbody></table></code></div></div><p>Finally, use the <code class="language-plaintext highlighter-rouge">voltron view {disasm,d,dis,command,c,cmd,registers,r,reg,register,memory,m,mem,stack,s,st,breakpoints,b,bp,break,backtrace,t,bt,back}</code> command to create various views within your terminal (highly recommend using tmux to get more views for your buck).</p><p><a href="https://github.com/theappanalyst/theappanalyst.github.io/raw/main/_posts/lldb-voltron-setup.png"><img alt="setup" loading="lazy" src="https://github.com/theappanalyst/theappanalyst.github.io/raw/main/_posts/lldb-voltron-setup.png"/></a></p><p>And that’s it, hope this helps with all your LLDB/Android needs!</p><hr/><h2><span class="me-2">Appendix</span><a href="#appendix"><i></i></a></h2><p>Apply the patch below to voltron to support aarch64</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+</pre><td><pre>Subject: [PATCH] adding aarch64 clone of arm64
+
+---
+ voltron/dbg.py                   |  2 +
+ voltron/plugins/view/register.py | 86 ++++++++++++++++++++++++++++++++
+ 2 files changed, 88 insertions(+)
+
+diff --git a/voltron/dbg.py b/voltron/dbg.py
+index 4d92f5b..0ef4b0c 100644
+--- a/voltron/dbg.py
++++ b/voltron/dbg.py
+@@ -98,6 +98,7 @@ class DebuggerAdaptor(object):
+         "armv7":    {"pc": "pc", "sp": "sp"},
+         "armv7s":   {"pc": "pc", "sp": "sp"},
+         "arm64":    {"pc": "pc", "sp": "sp"},
++        "aarch64":    {"pc": "pc", "sp": "sp"},
+         "powerpc":  {"pc": "pc", "sp": "r1"},
+     }
+     cs_archs = {}
+@@ -110,6 +111,7 @@ class DebuggerAdaptor(object):
+             "armv7":    (capstone.CS_ARCH_ARM, capstone.CS_MODE_ARM),
+             "armv7s":   (capstone.CS_ARCH_ARM, capstone.CS_MODE_ARM),
+             "arm64":    (capstone.CS_ARCH_ARM64, capstone.CS_MODE_ARM),
++            "aarch64":    (capstone.CS_ARCH_ARM64, capstone.CS_MODE_ARM),
+             "powerpc":  (capstone.CS_ARCH_PPC, capstone.CS_MODE_32),
+         }
+ 
+diff --git a/voltron/plugins/view/register.py b/voltron/plugins/view/register.py
+index a4a0a4a..720ba2d 100644
+--- a/voltron/plugins/view/register.py
++++ b/voltron/plugins/view/register.py
+@@ -115,6 +115,16 @@ class RegisterView (TerminalView):
+                 'category':         'general',
+             },
+         ],
++        'aarch64': [
++            {
++                'regs':             ['pc', 'sp', 'x0', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8', 'x9', 'x10',
++                                    'x11', 'x12', 'x13', 'x14', 'x15', 'x16', 'x17', 'x18', 'x19', 'x20',
++                                    'x21', 'x22', 'x23', 'x24', 'x25', 'x26', 'x27', 'x28', 'x29', 'x30'],
++                'label_format':     '{0:3s}',
++                'value_format':     SHORT_ADDR_FORMAT_64,
++                'category':         'general',
++            },
++        ],
+         'powerpc': [
+             {
+                 'regs':             ['pc','msr','cr','lr', 'ctr',
+@@ -313,6 +323,82 @@ class RegisterView (TerminalView):
+             }
+         },
+         'arm64': {
++            'horizontal': {
++                'general': (
++                    "{pcl} {pc}{pcinfo}\n"
++                    "{spl} {sp}{spinfo}\n"
++                    "{x0l} {x0}{x0info}\n"
++                    "{x1l} {x1}{x1info}\n"
++                    "{x2l} {x2}{x2info}\n"
++                    "{x3l} {x3}{x3info}\n"
++                    "{x4l} {x4}{x4info}\n"
++                    "{x5l} {x5}{x5info}\n"
++                    "{x6l} {x6}{x6info}\n"
++                    "{x7l} {x7}{x7info}\n"
++                    "{x8l} {x8}{x8info}\n"
++                    "{x9l} {x9}{x9info}\n"
++                    "{x10l} {x10}{x10info}\n"
++                    "{x11l} {x11}{x11info}\n"
++                    "{x12l} {x12}{x12info}\n"
++                    "{x13l} {x13}{x13info}\n"
++                    "{x14l} {x14}{x14info}\n"
++                    "{x15l} {x15}{x15info}\n"
++                    "{x16l} {x16}{x16info}\n"
++                    "{x17l} {x17}{x17info}\n"
++                    "{x18l} {x18}{x18info}\n"
++                    "{x19l} {x19}{x19info}\n"
++                    "{x20l} {x20}{x20info}\n"
++                    "{x21l} {x21}{x21info}\n"
++                    "{x22l} {x22}{x22info}\n"
++                    "{x23l} {x23}{x23info}\n"
++                    "{x24l} {x24}{x24info}\n"
++                    "{x25l} {x25}{x25info}\n"
++                    "{x26l} {x26}{x26info}\n"
++                    "{x27l} {x27}{x27info}\n"
++                    "{x28l} {x28}{x28info}\n"
++                    "{x29l} {x29}{x29info}\n"
++                    "{x30l} {x30}{x30info}\n"
++                ),
++            },
++            'vertical': {
++                'general': (
++                    "{pcl} {pc}{pcinfo}\n"
++                    "{spl} {sp}{spinfo}\n"
++                    "{x0l} {x0}{x0info}\n"
++                    "{x1l} {x1}{x1info}\n"
++                    "{x2l} {x2}{x2info}\n"
++                    "{x3l} {x3}{x3info}\n"
++                    "{x4l} {x4}{x4info}\n"
++                    "{x5l} {x5}{x5info}\n"
++                    "{x6l} {x6}{x6info}\n"
++                    "{x7l} {x7}{x7info}\n"
++                    "{x8l} {x8}{x8info}\n"
++                    "{x9l} {x9}{x9info}\n"
++                    "{x10l} {x10}{x10info}\n"
++                    "{x11l} {x11}{x11info}\n"
++                    "{x12l} {x12}{x12info}\n"
++                    "{x13l} {x13}{x13info}\n"
++                    "{x14l} {x14}{x14info}\n"
++                    "{x15l} {x15}{x15info}\n"
++                    "{x16l} {x16}{x16info}\n"
++                    "{x17l} {x17}{x17info}\n"
++                    "{x18l} {x18}{x18info}\n"
++                    "{x19l} {x19}{x19info}\n"
++                    "{x20l} {x20}{x20info}\n"
++                    "{x21l} {x21}{x21info}\n"
++                    "{x22l} {x22}{x22info}\n"
++                    "{x23l} {x23}{x23info}\n"
++                    "{x24l} {x24}{x24info}\n"
++                    "{x25l} {x25}{x25info}\n"
++                    "{x26l} {x26}{x26info}\n"
++                    "{x27l} {x27}{x27info}\n"
++                    "{x28l} {x28}{x28info}\n"
++                    "{x29l} {x29}{x29info}\n"
++                    "{x30l} {x30}{x30info}\n"
++                ),
++            },
++        },
++        'aarch64': {
+             'horizontal': {
+                 'general': (
+                     "{pcl} {pc}{pcinfo}\n"
+-- 
+2.32.1 (Apple Git-133)
+</pre></td></td></tr></tbody></table></code></div></div></div></article>
+<footer>Redesign concept / mirror. Canonical site: <a href="https://s11research.com/">s11research.com</a> · Luke McLaren · content reproduced faithfully from the original.</footer>
+</div><script>document.querySelectorAll('pre').forEach(function(p){var b=document.createElement('button');b.className='copybtn';b.textContent='copy';b.onclick=function(){navigator.clipboard.writeText(p.innerText);b.textContent='copied';setTimeout(function(){b.textContent='copy'},1500)};p.parentNode.insertBefore(b,p)});</script></body></html>

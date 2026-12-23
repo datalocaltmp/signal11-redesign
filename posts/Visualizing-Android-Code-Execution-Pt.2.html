@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visualizing Android Code Execution Pt.2 | Signal 11 — redesign concept</title>
+<meta name="description" content="Dark redesign concept mirror of Signal 11 Research (s11research.com) by Luke McLaren.">
+<style>
+:root{--bg:#0a0a0c;--panel:#121216;--ink:#ece7dd;--muted:#9a958a;--red:#e63946;--teal:#00b4a2;--ochre:#f4a259;--line:#26262e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Georgia,'Times New Roman',serif}
+a{color:var(--teal);text-decoration:none}a:hover{color:var(--ochre);text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px 80px}
+header.top{border-bottom:3px solid var(--red);padding:26px 0 18px;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:18px}.crest{width:110px;flex:none}
+h1.site{font:800 42px/1.05 'Helvetica Neue',Arial,sans-serif;letter-spacing:-1px;margin:0}
+h1.site .n{color:var(--red)}
+.tag{color:var(--muted);font:13px 'Helvetica Neue',Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font:600 13px 'Helvetica Neue',Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+nav a{color:var(--ink)}nav a:hover{color:var(--red);text-decoration:none}
+.notice{background:var(--panel);border-left:4px solid var(--ochre);padding:10px 14px;font:14px 'Helvetica Neue',Arial,sans-serif;color:var(--muted);margin:0 0 30px}
+table.index{width:100%;border-collapse:collapse;font-family:'Helvetica Neue',Arial,sans-serif}
+table.index td{padding:14px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.index td.date{color:var(--muted);font-size:13px;white-space:nowrap;width:105px;padding-top:18px}
+table.index td.ttl a{color:var(--ink);font-size:20px;font-weight:700;line-height:1.3}
+table.index td.ttl a:hover{color:var(--red);text-decoration:none}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px}
+.tags{color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+h1.post{font:800 36px/1.15 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.5px;margin:0 0 8px}
+.meta{color:var(--muted);font:13px 'Helvetica Neue',Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:28px}
+.meta .bar{display:inline-block;width:44px;height:5px;margin-right:12px;vertical-align:middle}
+article h2,article h3,article h4{font-family:'Helvetica Neue',Arial,sans-serif;line-height:1.25;margin:1.6em 0 .5em}
+article h2{font-size:26px;border-bottom:1px solid var(--line);padding-bottom:6px}
+article img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px}
+pre{background:#050507;border:1px solid var(--line);border-left:4px solid var(--teal);padding:14px 16px;overflow-x:auto;font:13.5px/1.55 'SF Mono',Menlo,Consolas,monospace;border-radius:4px}
+code{font-family:'SF Mono',Menlo,Consolas,monospace;font-size:.88em;color:var(--ochre)}
+pre code{color:#d8d2c4}
+blockquote{border-left:4px solid var(--red);margin:1em 0;padding:.2em 0 .2em 16px;color:var(--muted)}
+table{border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 10px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding-top:18px;color:var(--muted);font:13px 'Helvetica Neue',Arial,sans-serif}
+.copybtn{float:right;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:4px;font:11px 'Helvetica Neue',Arial,sans-serif;padding:3px 9px;cursor:pointer}
+.copybtn:hover{color:var(--teal)}
+@media(max-width:600px){h1.site{font-size:32px}.crest{width:76px}table.index td.date{display:none}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand"><svg class="crest" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 30 Q30 2 60 30 Q90 58 116 30 Q90 10 60 30 Q30 50 4 30Z" fill="none" stroke="#e63946" stroke-width="5"/><ellipse cx="60" cy="30" rx="16" ry="10" fill="#00b4a2"/><ellipse cx="60" cy="30" rx="7" ry="4.5" fill="#0a0a0c"/><path d="M14 14 Q30 4 44 12" fill="none" stroke="#f4a259" stroke-width="5" stroke-linecap="round"/><path d="M76 48 Q92 56 106 46" fill="none" stroke="#f4a259" stroke-width="5" stroke-linecap="round"/></svg><div>
+<h1 class="site">SIGNAL <span class="n">11</span></h1>
+<div class="tag">Reverse engineering · iOS · Android · native code</div></div></div>
+<nav><a href="../index.html">Posts</a><a href="../about.html">About</a><a href="../training.html">Training</a><a href="../tools.html">Tools</a><a href="../presentations.html">Presentations</a><a href="https://github.com/datalocaltmp">GitHub</a><a href="https://twitter.com/datalocaltmp">Twitter</a></nav></header>
+<h1 class="post">Visualizing Android Code Execution Pt.2</h1>
+<div class="meta"><span class="bar" style="background:#2a9d8f"></span>Jul 17, 2023 · debugging · <a href="https://s11research.com/posts/Visualizing-Android-Code-Execution-Pt.2/">original</a></div>
+<article><div class="content"><p>In <a href="https://datalocaltmp.github.io/visualizing-android-code-coverage-pt-1.html">part one</a> of this series I described how to visualize Android application code execution using Dragon Dance + Frida + Lighthouse + Ghidra. Though there is one big hang-up, what if you <strong>don’t have root</strong> or <strong>want to examine a non-app process</strong>.</p><p>Fear not! For those of us who want to brave the world of non-app processes or are condemned to the lowly shell user, there is another solution explained within.</p><p>TL;DR: New tool <a href="https://github.com/datalocaltmp/frida-cov">here</a> to generate code coverage for Android executables on non-rooted devices, description below.</p><p><a href="https://s11research.com/assets/media/coverage_path.webp"><img alt="coverage_path" loading="lazy" src="https://s11research.com/assets/media/coverage_path.webp"/></a></p><p>This write-up will show an example of writing a native harness for the Meta Quest 2’s native library <code class="language-plaintext highlighter-rouge">libosutils.so</code>, it generally crashing**, and how I went about generating debugging coverage using the Frida Gadget shared library rather than Frida Server (which was required as the Quest 2 was not rooted).</p><h2><span class="me-2">Quest 2 Native Library Example</span><a href="#quest-2-native-library-example"><i></i></a></h2><p>For those unaware, the Quest 2 VR headset is developed on top of Android. What’s nice about this is that you can enable developer-mode and use all the wonderful tools you’re used to as an Android developer/researcher.</p><p>I had done just that and decided to dive into the native libraries in <code class="language-plaintext highlighter-rouge">/system/lib64/</code>. It didn’t take much more than a quick <code class="language-plaintext highlighter-rouge">strings ./* | grep _Z | c++filt -n</code> to identify <code class="language-plaintext highlighter-rouge">libosutils.so</code> as a native library worth poking.</p><p>I got to work writing a native harness as a toy example that would take an integer representing a pid and output the associated process name, sample code below.</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+</pre><td><pre><span class="cp">#include</span> <span class="cpf">&lt;stdlib.h&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;stdio.h&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;dlfcn.h&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;string.h&gt;</span><span class="cp">
+</span> 
+<span class="kt">int</span> <span class="nf">main</span><span class="p">(</span><span class="kt">int</span> <span class="n">argc</span><span class="p">,</span> <span class="kt">char</span> <span class="o">*</span><span class="n">argv</span><span class="p">[])</span> <span class="p">{</span>
+    <span class="kt">void</span> <span class="o">*</span><span class="n">handle</span><span class="p">;</span>
+    <span class="kt">char</span><span class="o">*</span> <span class="p">(</span><span class="o">*</span><span class="n">getProcessName</span><span class="p">)(</span><span class="kt">int</span><span class="p">,</span> <span class="n">bool</span><span class="p">);</span>
+ 
+    <span class="c1">// get a handle to the library that contains 'getProcessName' function</span>
+    <span class="n">handle</span> <span class="o">=</span> <span class="n">dlopen</span><span class="p">(</span><span class="s">"libosutils.so"</span><span class="p">,</span> <span class="n">RTLD_LAZY</span><span class="p">);</span>
+ 
+    <span class="c1">// reference to the dynamically-resolved function 'getProcessName'</span>
+    <span class="n">getProcessName</span> <span class="o">=</span> <span class="n">dlsym</span><span class="p">(</span><span class="n">handle</span><span class="p">,</span> <span class="s">"_ZN3OVR2OS7Process14getProcessNameEib"</span><span class="p">);</span>
+    
+    <span class="kt">char</span><span class="o">*</span> <span class="n">output</span> <span class="o">=</span> <span class="n">getProcessName</span><span class="p">(</span><span class="n">atoi</span><span class="p">(</span><span class="n">argv</span><span class="p">[</span><span class="n">argc</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span><span class="mi">1</span><span class="p">);</span>
+
+    <span class="c1">// cleanup</span>
+    <span class="n">dlclose</span><span class="p">(</span><span class="n">handle</span><span class="p">);</span>
+<span class="p">}</span>
+
+</pre></td></td></tr></tbody></table></code></div></div><p>And upon running it, sure enough it crashed in the <code class="language-plaintext highlighter-rouge">getProcessName</code> function, coverage guided debugging time.</p><p><a href="https://s11research.com/assets/media/oculus_crash.webp"><img alt="crash" loading="lazy" src="https://s11research.com/assets/media/oculus_crash.webp"/></a></p><h2><span class="me-2">Coverage Guidance Gadgets</span><a href="#coverage-guidance-gadgets"><i></i></a></h2><p>Since I did not have the ability to run Frida server as shell user, I got inventive and modified the Lighthouse Frida coverage generator to work with the Frida gadget shared library. As per the documentation for Lighthouse’s <code class="language-plaintext highlighter-rouge">frida-drcov.py</code> tool it should “only be used for collecting coverage data on mobile applications” and not appropriate for the native executable we’re interested in.</p><p>I separated the Python script from part one into two distinct pieces. The first piece generated raw output from Frida’s stalker code tracing engine (more <a href="https://frida.re/docs/stalker/">here</a>), and the second piece took this raw output and converted it into a Lighthouse compatible log.</p><h3><span class="me-2">Frida <del>Server</del> Gadget Method</span><a href="#frida-server-gadget-method"><i></i></a></h3><p>1) Rather than using frida-server, use frida gadget via <code class="language-plaintext highlighter-rouge">LD_PRELOAD=./libgadget.so</code></p><p>2) Within <code class="language-plaintext highlighter-rouge">libgadget.config.so</code> reference the lighthouse modified javascript <code class="language-plaintext highlighter-rouge">frida-drcov.js</code></p><p>3) <code class="language-plaintext highlighter-rouge">frida-drcov.js</code> stores raw coverage data in <code class="language-plaintext highlighter-rouge">/data/local/tmp/rawcov.dat</code></p><p>4) Use modified <code class="language-plaintext highlighter-rouge">frida-drcov.py</code> to convert raw data to DragonDance coverage map</p><p>5) Import coverage map into Ghidra!</p><p>The code that I produced is available <a href="https://github.com/datalocaltmp/frida-cov">here</a>, as well as <code class="language-plaintext highlighter-rouge">libosutils.so</code> and a sample coverage file if you’d like to follow along.</p><p>The general sequence of creating the raw coverage output is documented in the diagram below.</p><p><a href="https://s11research.com/assets/media/sequence.png"><img alt="sequence" loading="lazy" src="https://s11research.com/assets/media/sequence.png"/></a></p><h2><span class="me-2">Et voila!</span><a href="#et-voila"><i></i></a></h2><p>Using this new method I was able to generate the coverage map of the executed basic blocks within <code class="language-plaintext highlighter-rouge">libosutils.so</code>. I would be lying to say I completely figured out what was causing the crash (I suspect permissions ¯\_(ツ)_/¯); this was a toy example that was meant for illustrative purposes #CopOut.</p><p>If you have any questions feel free to send them my way @datalocaltmp, thanks for reading!</p><h2><span class="me-2">Notes</span><a href="#notes"><i></i></a></h2><p>* Passing arguments to an executable which is being injected by frida-server had posed some issues for myself as it did not expect an app process to receive any arguments.</p><p>** Note that this crashing is user error and not any fault of Meta’s ;)</p></div></article>
+<footer>Redesign concept / mirror. Canonical site: <a href="https://s11research.com/">s11research.com</a> · Luke McLaren · content reproduced faithfully from the original.</footer>
+</div><script>document.querySelectorAll('pre').forEach(function(p){var b=document.createElement('button');b.className='copybtn';b.textContent='copy';b.onclick=function(){navigator.clipboard.writeText(p.innerText);b.textContent='copied';setTimeout(function(){b.textContent='copy'},1500)};p.parentNode.insertBefore(b,p)});</script></body></html>

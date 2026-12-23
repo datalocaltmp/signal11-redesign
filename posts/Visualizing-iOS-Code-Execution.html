@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visualizing iOS Code Execution | Signal 11 — redesign concept</title>
+<meta name="description" content="Dark redesign concept mirror of Signal 11 Research (s11research.com) by Luke McLaren.">
+<style>
+:root{--bg:#0a0a0c;--panel:#121216;--ink:#ece7dd;--muted:#9a958a;--red:#e63946;--teal:#00b4a2;--ochre:#f4a259;--line:#26262e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Georgia,'Times New Roman',serif}
+a{color:var(--teal);text-decoration:none}a:hover{color:var(--ochre);text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px 80px}
+header.top{border-bottom:3px solid var(--red);padding:26px 0 18px;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:18px}.crest{width:110px;flex:none}
+h1.site{font:800 42px/1.05 'Helvetica Neue',Arial,sans-serif;letter-spacing:-1px;margin:0}
+h1.site .n{color:var(--red)}
+.tag{color:var(--muted);font:13px 'Helvetica Neue',Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font:600 13px 'Helvetica Neue',Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+nav a{color:var(--ink)}nav a:hover{color:var(--red);text-decoration:none}
+.notice{background:var(--panel);border-left:4px solid var(--ochre);padding:10px 14px;font:14px 'Helvetica Neue',Arial,sans-serif;color:var(--muted);margin:0 0 30px}
+table.index{width:100%;border-collapse:collapse;font-family:'Helvetica Neue',Arial,sans-serif}
+table.index td{padding:14px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.index td.date{color:var(--muted);font-size:13px;white-space:nowrap;width:105px;padding-top:18px}
+table.index td.ttl a{color:var(--ink);font-size:20px;font-weight:700;line-height:1.3}
+table.index td.ttl a:hover{color:var(--red);text-decoration:none}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px}
+.tags{color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+h1.post{font:800 36px/1.15 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.5px;margin:0 0 8px}
+.meta{color:var(--muted);font:13px 'Helvetica Neue',Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:28px}
+.meta .bar{display:inline-block;width:44px;height:5px;margin-right:12px;vertical-align:middle}
+article h2,article h3,article h4{font-family:'Helvetica Neue',Arial,sans-serif;line-height:1.25;margin:1.6em 0 .5em}
+article h2{font-size:26px;border-bottom:1px solid var(--line);padding-bottom:6px}
+article img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px}
+pre{background:#050507;border:1px solid var(--line);border-left:4px solid var(--teal);padding:14px 16px;overflow-x:auto;font:13.5px/1.55 'SF Mono',Menlo,Consolas,monospace;border-radius:4px}
+code{font-family:'SF Mono',Menlo,Consolas,monospace;font-size:.88em;color:var(--ochre)}
+pre code{color:#d8d2c4}
+blockquote{border-left:4px solid var(--red);margin:1em 0;padding:.2em 0 .2em 16px;color:var(--muted)}
+table{border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 10px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding-top:18px;color:var(--muted);font:13px 'Helvetica Neue',Arial,sans-serif}
+.copybtn{float:right;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:4px;font:11px 'Helvetica Neue',Arial,sans-serif;padding:3px 9px;cursor:pointer}
+.copybtn:hover{color:var(--teal)}
+@media(max-width:600px){h1.site{font-size:32px}.crest{width:76px}table.index td.date{display:none}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand"><svg class="crest" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 30 Q30 2 60 30 Q90 58 116 30 Q90 10 60 30 Q30 50 4 30Z" fill="none" stroke="#e63946" stroke-width="5"/><ellipse cx="60" cy="30" rx="16" ry="10" fill="#00b4a2"/><ellipse cx="60" cy="30" rx="7" ry="4.5" fill="#0a0a0c"/><path d="M14 14 Q30 4 44 12" fill="none" stroke="#f4a259" stroke-width="5" stroke-linecap="round"/><path d="M76 48 Q92 56 106 46" fill="none" stroke="#f4a259" stroke-width="5" stroke-linecap="round"/></svg><div>
+<h1 class="site">SIGNAL <span class="n">11</span></h1>
+<div class="tag">Reverse engineering · iOS · Android · native code</div></div></div>
+<nav><a href="../index.html">Posts</a><a href="../about.html">About</a><a href="../training.html">Training</a><a href="../tools.html">Tools</a><a href="../presentations.html">Presentations</a><a href="https://github.com/datalocaltmp">GitHub</a><a href="https://twitter.com/datalocaltmp">Twitter</a></nav></header>
+<h1 class="post">Visualizing iOS Code Execution</h1>
+<div class="meta"><span class="bar" style="background:#f4a259"></span>Jun 14, 2024 · reversing · <a href="https://s11research.com/posts/Visualizing-iOS-Code-Execution/">original</a></div>
+<article><div class="content"><p>TL;DR: This write-up covers the tools and methods used to visualize iOS code execution. The techniques for visualizing native and Objective-C execution are demonstrated using <a href="https://ios.cfw.guide/installing-trollstore-trollinstallerx/">TrollInstallerX</a>. The tools included in this write-up are: <a href="https://frida.re/docs/javascript-api/">Frida</a>, <a href="https://github.com/gaasedelen/lighthouse">Lighthouse</a>, <a href="https://github.com/blacktop/ipsw">blacktop ipsw</a>, <a href="https://github.com/arandomdev/DyldExtractor">DyldExtractor</a>, <a href="https://www.ghidra-sre.org/">Ghidra</a>, <a href="https://github.com/nccgroup/Cartographer">Cartographer</a>. Temporary builds of Cartographer and Lighthouse’s frida-drcov.py file are stored <a href="https://github.com/datalocaltmp/ios-cov">here</a> while the pull requests are reviewed.</p><h2><span class="me-2">iOS Coverage Guided RE</span><a href="#ios-coverage-guided-re"><i></i></a></h2><p>Big changes are coming to iOS and the Apple app ecosystem; third party app stores will be made available for all users due to the passing of the European Digital Markets Act (DMA). This introduction of third party app stores will likely cause a rise in iOS malware. This will give malware analysts new samples to reverse engineer - exciting times!</p><p>Whether the introduction of third party app stores is a net positive or negative is outside the scope of this write-up - this write-up aims to introduce iOS malware analysts to coverage guided reverse engineering. Coverage guided reverse engineering is a technique that spans dynamic and static analysis, it seeks to use the meta-data collected from dynamic analysis to annotate code blocks within the static view with whether they were executed or not.</p><p>The benefit of this technique is that it can speed up reverse engineering and debugging by providing a high-level view of which portions of a binary are actually executing; which helps to avoid wasting time analyzing non-executed portions of a binary.</p><p><a href="https://s11research.com/assets/media/ios_coverage.png"><img alt="ios_coverage" loading="lazy" src="https://s11research.com/assets/media/ios_coverage.png"/></a></p><p>This write-up demonstrates how to generate coverage for the privilege escalation exploits packaged in the TrollInstallerX iOS application (which to be clear is <strong>not</strong> malware - or at least not to anyone but Apple perhaps). A second write-up will demonstrate reverse engineering Private Frameworks.</p><h2><span class="me-2">TrollInstallerX</span><a href="#trollinstallerx"><i></i></a></h2><p><a href="https://github.com/opa334/TrollStore">TrollStore</a> is a fantastic tool for permanently installing .ipa files with arbitrary entitlements (app permissions); however it requires a bootstrap application to install called <a href="https://ios.cfw.guide/installing-trollstore-trollinstallerx/">TrollInstallerX</a>. For lack of advanced iOS malware samples, TrollInstallerX replicates adversarial tactics such as escalating privileges to install a payload (TrollStore), and this makes it a good “sample” to analyze to practice coverage guided reverse engineering.</p><p>For this we will use a <strong>jailbroken</strong> iPhone running iOS 15.5 - though this write-up will work for any iOS version that you can Jailbreak or for apps you are able to side-load (additional write-ups to come on this topic).</p><h3><span class="me-2">Device Setup</span><a href="#device-setup"><i></i></a></h3><p>Download the TrollInstallerX application <a href="https://github.com/alfiecg24/TrollInstallerX/releases/tag/1.0.2">here</a> and follow the installation guide <a href="https://ios.cfw.guide/installing-trollstore-trollinstallerx/">here</a>.</p><p>Ensure you have <code class="language-plaintext highlighter-rouge">frida</code> installed on both the <a href="https://frida.re/docs/ios/">iOS</a> device and the host you’re working from. A good smoke test to confirm everything is working as expected:</p><ol><li>Open TrollInstallerX on your device<li>Run <code class="language-plaintext highlighter-rouge">frida-trace -U TrollInstallerX -i 'libsystem_kernel.dylib!vm_alloc*'</code><ul><li>This will hook all calls to the kernel of the form vm_alloc.*</li></ul><li>Click <code class="language-plaintext highlighter-rouge">Install TrollStore</code><ul><li>Note the privilege escalation used - in my case it was PhysPuppet</li></ul></li></li></li></ol><p>If everything is working as expected you should see something similar to the following:</p><p> <video controls=""> <source src="https://s11research.com/assets/media/trollstore-smoketest.webm" type="video/webm"/> Your browser does not support the video tag. Here is a <a href="https://s11research.com/assets/media/trollstore-smoketest.webm">link to the video file</a> instead. </video></p><p>It’s worth noting a few things out of this exercise:</p><ul><li>The priv esc being used for iOS 15.5 is <code class="language-plaintext highlighter-rouge">PhysPuppet</code> - this will differ depending on your iOS version<ul><li>There is a fantastic write-up <a href="https://github.com/felix-pb/kfd/blob/main/writeups/physpuppet.md">here</a> by vulns discoverer <a href="https://x.com/_p0up0u_">@_p0up0u_</a></li></ul><li>We can see many calls to <code class="language-plaintext highlighter-rouge">vm_allocate()</code> while the exploit is running</li></li></ul><h3><span class="me-2">PhysPuppet Coverage Guided Analysis</span><a href="#physpuppet-coverage-guided-analysis"><i></i></a></h3><p>Here we get to cheat, we can read the write-up on the PhyPuppet exploit <a href="https://github.com/felix-pb/kfd/blob/main/writeups/physpuppet.md">here</a> and even the exploit itself is captured in <code class="language-plaintext highlighter-rouge">physpuppet.h</code> found <a href="https://github.com/felix-pb/kfd/blob/main/kfd/libkfd/puaf/physpuppet.h">here</a>. In a real world setting there won’t be such a convenience of course; though if you’re reverse engineering a suspected privilege escalation - inspecting the calls to <code class="language-plaintext highlighter-rouge">libsystem_kernel.dylib</code> is something you’d be interested in.</p><p>Reviewing the priv-esc code at physpuppet.h - we can see the exploit occurs with 5 sequential calls to methods within <code class="language-plaintext highlighter-rouge">libsystem_kernel.dylib</code>:</p><ol><li><code class="language-plaintext highlighter-rouge">mach_memory_object_memory_entry_64(...)</code><li><code class="language-plaintext highlighter-rouge">vm_map(...)</code><li><code class="language-plaintext highlighter-rouge">vm_deallocate(...)</code><li><code class="language-plaintext highlighter-rouge">mach_port_deallocate(...)</code><li><code class="language-plaintext highlighter-rouge">vm_allocate(...)</code></li></li></li></li></li></ol><p>We can then adjust our frida-trace to capture all the calls to these functions:</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+3
+4
+5
+6
+</pre><td><pre><span class="go">frida-trace -U TrollInstallerX \
+-i 'libsystem_kernel.dylib!mach_memory_object_memory_entry_64' \
+-i 'libsystem_kernel.dylib!vm_map' \
+-i 'libsystem_kernel.dylib!vm_deallocate' \
+-i 'libsystem_kernel.dylib!mach_port_deallocate' \
+-i 'libsystem_kernel.dylib!vm_allocate'
+</span></pre></td></td></tr></tbody></table></code></div></div><p>And confirm we see the exploit is running in TrollInstallerX as we suspect.</p><p><a href="https://s11research.com/assets/media/hooking_physpuppet.png"><img alt="physpuppet-sequence" loading="lazy" src="https://s11research.com/assets/media/hooking_physpuppet.png"/></a></p><p>Lets zoom in on the <code class="language-plaintext highlighter-rouge">mach_memory_object_memory_entry_64(...)</code> call in particular - to do that we need to grab the <code class="language-plaintext highlighter-rouge">libsystem_kernel.dylib</code> and open up Ghidra.</p><h3><span class="me-2">Collecting and Reviewing Coverage</span><a href="#collecting-and-reviewing-coverage"><i></i></a></h3><p>First lets use the <a href="https://github.com/blacktop/ipsw">blacktop ipsw</a> tool to download the iPhone Software associated with our device and iOS version. This can be done with the following commands</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+</pre><td><pre><span class="gp">$</span><span class="w"> </span>ipsw download ipsw <span class="nt">--version</span> 15.5 <span class="nt">--device</span> iPhone8,1
+<span class="go">
+</span><span class="gp">$</span><span class="w"> </span>ipsw extract <span class="nt">--dyld</span> iPhone_4.7_15.5_19F77_Restore.ipsw
+<span class="go">
+</span><span class="gp">$</span><span class="w"> </span><span class="nb">ls</span> <span class="nt">-lrt</span> 19F77__iPhone8,1
+<span class="go">
+total 5324704
+-rwxr-xr-x  1 dev  staff  546177024 10 Jun 13:47 dyld_shared_cache_arm64
+-rwxr-xr-x  1 dev  staff  536625152 10 Jun 13:47 dyld_shared_cache_arm64.1
+-rwxr-xr-x  1 dev  staff  541769728 10 Jun 13:47 dyld_shared_cache_arm64.2
+-rwxr-xr-x  1 dev  staff  155811840 10 Jun 13:47 dyld_shared_cache_arm64.3
+-rwxr-xr-x  1 dev  staff  247545856 10 Jun 13:47 dyld_shared_cache_arm64.4
+-rwxr-xr-x  1 dev  staff  210550784 10 Jun 13:47 dyld_shared_cache_arm64.5
+-rwxr-xr-x  1 dev  staff  487768064 10 Jun 13:47 dyld_shared_cache_arm64.symbols
+</span></pre></td></td></tr></tbody></table></code></div></div><p>Then using the <a href="https://github.com/arandomdev/DyldExtractor">DyldExtractor</a> we will slice out the <code class="language-plaintext highlighter-rouge">libsystem_kernel.dylib</code> binary from the shared cache.</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+</pre><td><pre><span class="gp">$</span><span class="w"> </span>dyldex <span class="nt">-l</span> <span class="nt">-f</span> libsystem_kernel ./19F77__iPhone8,1/dyld_shared_cache_arm64
+<span class="go">
+Listing Images
+--------------
+/usr/lib/system/libsystem_kernel.dylib
+
+</span><span class="gp">$</span><span class="w"> </span>dyldex <span class="nt">-e</span> /usr/lib/system/libsystem_kernel.dylib ./19F77__iPhone8,1/dyld_shared_cache_arm64
+<span class="go">
+Extracting /usr/lib/system/libsystem_kernel.dylib
+</span><span class="gp">Extractor &gt;</span><span class="o">&gt;</span> Done :: <span class="o">[</span>/]
+<span class="go">
+</span><span class="gp">$</span><span class="w"> </span><span class="nb">ls</span> <span class="nt">-lrt</span> binaries/usr/lib/system/libsystem_kernel.dylib
+<span class="go">
+-rw-r--r--  1 dev  staff  372917 17 Jun 10:48 binaries/usr/lib/system/libsystem_kernel.dylib
+</span></pre></td></td></tr></tbody></table></code></div></div><p>Finally create a new Ghidra project and import this binary.</p><p><a href="https://s11research.com/assets/media/ghidra_ios_kern.png"><img alt="ghidra_ios_kern" loading="lazy" src="https://s11research.com/assets/media/ghidra_ios_kern.png"/></a></p><p>We’ll also want to install the Cartographer Ghidra extension from <a href="https://github.com/datalocaltmp/ios-cov/blob/main/ghidra_11.1_PUBLIC_20240611_Cartographer.zip">here</a> - this is a temporary build of Cartographer for this write-up which includes required changes to the main project (captured in the pull request <a href="https://github.com/nccgroup/Cartographer/pull/8">here</a>).</p><p>Then we will remap the binary’s image base to start from zero rather than it’s offset within the shared cache, this is required for the coverage to properly apply in the decompiled view. through the Python scripting engine at Window &gt; Python run the following:</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+</pre><td><pre><span class="n">currentProgram</span><span class="p">.</span><span class="nf">setImageBase</span><span class="p">(</span><span class="n">currentProgram</span><span class="p">.</span><span class="nf">getImageBase</span><span class="p">().</span><span class="nf">getNewAddress</span><span class="p">(</span><span class="mh">0x0</span><span class="p">),</span> <span class="bp">True</span><span class="p">)</span>
+</pre></td></td></tr></tbody></table></code></div></div><p>The change to the memory map can be confirmed by going to Window &gt; Memory map and validating that the <code class="language-plaintext highlighter-rouge">__TEXT</code> block starts at <code class="language-plaintext highlighter-rouge">0x0</code>.</p><p>Next we will use the <code class="language-plaintext highlighter-rouge">frida-drcov.py</code> script packaged with Lighthouse - though we will use a slightly modified version available <a href="https://github.com/datalocaltmp/ios-cov/blob/main/frida-drcov.py">here</a> which has some additional functionality for focusing our coverage collection (without the additional functionality to focus our coverage gather the number of frida hooks injected crashes the iOS process - a pull request <a href="https://github.com/gaasedelen/lighthouse/pull/144">here</a> has been created for these changes).</p><p>To capture the coverage run the following:</p><div><div><code><table><tbody><tr><td><pre class="lineno">1
+2
+3
+4
+5
+</pre><td><pre><span class="gp">$</span><span class="w"> </span>python3 ./frida-drcov.py <span class="se">\ </span>
+<span class="gp">    -D &lt;iPhone_device_id&gt;</span><span class="w"> </span><span class="se">\</span>
+<span class="go">    -N libsystem_kernel.dylib \
+    -n mach_memory_object_memory_entry_64 \
+    TrollInstallerX
+</span></pre></td></td></tr></tbody></table></code></div></div><p>Altogether it should look something like the following video:</p><p> <video controls=""> <source src="https://s11research.com/assets/media/coverage_collection.webm" type="video/webm"/> Your browser does not support the video tag. Here is a <a href="https://s11research.com/assets/media/coverage_collection.webm">link to the video file</a> instead. </video></p><blockquote><p>Tip: It helps to open the <code class="language-plaintext highlighter-rouge">frida-cov.log</code> file and add some trailing characters to the module you’re reviewing so you can find it easier in the Cartographer module selection prompt.</p></blockquote><p><strong>Finally</strong> we can take the produced frida-cov.log file, open the <code class="language-plaintext highlighter-rouge">libsystem_kernel.dylib</code> binary in Ghidra, and load the coverage file via Tools &gt; Code Coverage &gt; Load Coverage Files… . Going to Window &gt; Code Coverage should now show that we have captured the executed blocks within the <code class="language-plaintext highlighter-rouge">mach_memory_object_memory_entry_64</code>.</p><p><a href="https://s11research.com/assets/media/loaded_coverage.png"><img alt="loaded_coverage" loading="lazy" src="https://s11research.com/assets/media/loaded_coverage.png"/></a></p><p>Reviewing the function graph we can see which blocks have executed and which have not - hopefully accelerating our reversing process by knowing which sections of code to review and which to ignore.</p><p><a href="https://s11research.com/assets/media/coverage_graph.png"><img alt="coverage_graph" loading="lazy" src="https://s11research.com/assets/media/coverage_graph.png"/></a></p><h2><span class="me-2">Conclusion</span><a href="#conclusion"><i></i></a></h2><p>This write-up should have hopefully demonstrated how to capture coverage for iOS Code Execution. This method for coverage guided reverse engineering on iOS should hopefully accelerate your work.</p></div></article>
+<footer>Redesign concept / mirror. Canonical site: <a href="https://s11research.com/">s11research.com</a> · Luke McLaren · content reproduced faithfully from the original.</footer>
+</div><script>document.querySelectorAll('pre').forEach(function(p){var b=document.createElement('button');b.className='copybtn';b.textContent='copy';b.onclick=function(){navigator.clipboard.writeText(p.innerText);b.textContent='copied';setTimeout(function(){b.textContent='copy'},1500)};p.parentNode.insertBefore(b,p)});</script></body></html>
